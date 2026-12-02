@@ -94,6 +94,10 @@ td select{padding:5px 6px;font-size:13px;width:auto;max-width:200px}
 .card .memo{font-size:12.5px;color:var(--sub);background:var(--paper);padding:6px 8px}
 .fl{display:flex;flex-direction:column;gap:4px}
 .fl label{font-size:12px}
+.who1{display:flex;flex-wrap:wrap;gap:4px;min-width:200px;max-width:420px;white-space:normal}
+.chip{font:inherit;font-size:12.5px;padding:1px 8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;white-space:nowrap}
+.chip:hover{border-color:var(--navy)}
+.chip.hit{background:var(--ok);border-color:var(--ok);color:#fff}
 .finbox .field>label{position:absolute;left:-9999px}
 .lbox input::placeholder{letter-spacing:0;font-size:15px}
 .card .btns{display:flex;gap:6px;justify-content:flex-end}
@@ -170,8 +174,8 @@ td select{padding:5px 6px;font-size:13px;width:auto;max-width:200px}
       <div class="kpis" id="kpis"></div>
     </section>
     <section>
-      <h2>학교별 1지망 지원자 수 <small>최종 합격과 비교</small></h2>
-      <p class="hint">'1지망 → 합격'은 그 학교를 1지망으로 쓴 학생 중 그 학교에 최종 합격한 수입니다. '최종 합격'은 몇 지망이었든 그 학교에 합격한 전체 수입니다.</p>
+      <h2>학교별 1지망 지원자 <small>명단 · 최종 합격과 비교</small></h2>
+      <p class="hint">학생 이름을 누르면 그 학생 카드로 갑니다. '1지망 → 합격'은 그 학교를 1지망으로 쓴 학생 중 그 학교에 최종 합격한 수입니다. '최종 합격'은 몇 지망이었든 그 학교에 합격한 전체 수입니다.</p>
       <div class="legend"><span><i style="background:var(--navy)"></i>1지망 지원</span><span><i style="background:var(--ok)"></i>최종 합격</span></div>
       <div class="tw"><table id="t-school"></table></div>
     </section>
@@ -200,7 +204,7 @@ td select{padding:5px 6px;font-size:13px;width:auto;max-width:200px}
       <p class="hint">엑셀로 받으려면 구글 시트 '2027 고입 지망 현황'의 '지망' 탭에서 파일 → 다운로드를 쓰세요.</p>
     </section>
   </div>
-  <p class="ver">v2026-12-02c</p>
+  <p class="ver">v2026-12-02d</p>
 </div>
 </main>
 
@@ -379,6 +383,7 @@ function renderMine(){
 }
 
 document.addEventListener('click',function(e){
+  var st=e.target.closest('[data-stu]'); if(st){ $('#q').value=st.dataset.stu; $('#fs').value=''; $('#fr').value=''; $('#ft').value=''; renderAll(); showView('stu'); window.scrollTo(0,0); return; }
   var ed=e.target.closest('[data-edit]'); if(ed){ loadForm(ed.dataset.edit); return; }
   var dl=e.target.closest('[data-del]'); if(!dl) return;
   var id=dl.dataset.del;
@@ -414,9 +419,9 @@ function renderDash(){
     .map(function(x){ return '<div><b>'+x[0]+'<\/b><span>'+x[1]+'<\/span><\/div>'; }).join('');
 
   var cnt={};
-  function c(k){ return cnt[k]=cnt[k]||{c1:0,fin:0,hit:0}; }
+  function c(k){ return cnt[k]=cnt[k]||{c1:0,fin:0,hit:0,names:[]}; }
   R.forEach(function(r){
-    if(keyOf(r.c1)) c(keyOf(r.c1)).c1++;
+    if(keyOf(r.c1)){ c(keyOf(r.c1)).c1++; c(keyOf(r.c1)).names.push(r); }
     if(keyOf(r.fin)) c(keyOf(r.fin)).fin++;
     if(keyOf(r.c1)&&same(r.fin,r.c1)) c(keyOf(r.c1)).hit++;
   });
@@ -424,19 +429,23 @@ function renderDash(){
   var max=1; Object.keys(cnt).forEach(function(k){ max=Math.max(max,cnt[k].c1,cnt[k].fin); });
   var z='<span class="muted">0<\/span>', tot={c1:0,fin:0,hit:0};
   function w(n){ return (n/max*100).toFixed(1)+'%'; }
-  var h='<thead><tr><th>학교<\/th><th class="num">1지망 지원<\/th><th>1지망 · 합격<\/th><th class="num">1지망 → 합격<\/th><th class="num">최종 합격<\/th><\/tr><\/thead><tbody>';
+  var h='<thead><tr><th>학교<\/th><th class="num">1지망 지원<\/th><th>1지망 학생 <span style="font-weight:400">(초록 = 그 학교 합격)<\/span><\/th><th>1지망 · 합격<\/th><th class="num">1지망 → 합격<\/th><th class="num">최종 합격<\/th><\/tr><\/thead><tbody>';
   GROUPS.forEach(function(gr){
     var list=gr.g==='기타'?others:gr.list; if(!list.length) return;
-    h+='<tr class="grp"><td colspan="5">'+esc(gr.g)+'<\/td><\/tr>';
+    h+='<tr class="grp"><td colspan="6">'+esc(gr.g)+'<\/td><\/tr>';
     list.forEach(function(s){
-      var v=cnt[s]||{c1:0,fin:0,hit:0}; tot.c1+=v.c1; tot.fin+=v.fin; tot.hit+=v.hit;
-      h+='<tr><td>'+esc(s)+'<\/td><td class="num"><b>'+(v.c1||z)+'<\/b><\/td>'+
+      var v=cnt[s]||{c1:0,fin:0,hit:0,names:[]}; tot.c1+=v.c1; tot.fin+=v.fin; tot.hit+=v.hit;
+      var who1=v.names.slice().sort(function(a,b){ return a.name.localeCompare(b.name,'ko'); }).map(function(r){
+        var hit=same(r.fin,r.c1), t=r.ms+' · '+r.teacher+(r.c1.lang?' · '+r.c1.lang:'')+(r.fin&&r.fin.s?' · 최종 '+label(r.fin):'');
+        return '<button class="chip'+(hit?' hit':'')+'" data-stu="'+esc(r.name)+'" title="'+esc(t)+'">'+esc(r.name)+(r.c1.lang?' ('+esc(short(r.c1.lang))+')':'')+'<\/button>';
+      }).join('');
+      h+='<tr><td>'+esc(s)+'<\/td><td class="num"><b>'+(v.c1||z)+'<\/b><\/td><td><div class="who1">'+(who1||'<span class="muted">-<\/span>')+'<\/div><\/td>'+
         '<td><div style="display:flex;flex-direction:column;gap:3px;min-width:130px"><div class="bars" style="background:none"><span style="width:'+w(v.c1)+';background:var(--navy)"><\/span><\/div><div class="bars" style="background:none"><span style="width:'+w(v.fin)+';background:var(--ok)"><\/span><\/div><\/div><\/td>'+
         '<td class="num">'+(v.c1? v.hit+' / '+v.c1 : z)+'<\/td>'+
         '<td class="num">'+(v.fin?'<span class="pill ok">'+v.fin+'<\/span>':z)+'<\/td><\/tr>';
     });
   });
-  h+='<tr class="sum"><td>합계<\/td><td class="num">'+tot.c1+'<\/td><td><\/td><td class="num">'+tot.hit+' / '+tot.c1+'<\/td><td class="num">'+tot.fin+'<\/td><\/tr><\/tbody>';
+  h+='<tr class="sum"><td>합계<\/td><td class="num">'+tot.c1+'<\/td><td><\/td><td><\/td><td class="num">'+tot.hit+' / '+tot.c1+'<\/td><td class="num">'+tot.fin+'<\/td><\/tr><\/tbody>';
   $('#t-school').innerHTML=h;
 
   var L='<thead><tr><th>학교 · 전공어<\/th><th class="num">1지망<\/th><th class="num">최종 합격<\/th><\/tr><\/thead><tbody>';
