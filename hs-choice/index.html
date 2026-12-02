@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>2027 고입 지망 현황</title>
+<style>
+/* 브랜드 토큰 (brand.css 기준, 포인트 ① 뮤트 라임 — 고교설명회 신청 현황판과 같은 세트) */
+:root{--navy:#182B49;--accent:#CED98B;--accent-dark:#B5C26E;--ink:#182B49;--sub:#5B6478;--mute:#8A93A6;--line:#E5E7EC;--paper:#F6F5EF;--sky:#EEF1E3;--red:#C8102E;--ok:#3C8D6E;--bar2:#9FB0C9}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:var(--ink);background:#fff;word-break:keep-all;line-height:1.55;font-size:15px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+header{background:var(--navy);color:#fff;padding:20px 0 0}
+header .k{font-size:12px;letter-spacing:1.5px;color:var(--accent);font-weight:700}
+header h1{font-size:22px;font-weight:700;margin-top:4px}
+header .row{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
+header .who{font-size:13px;color:rgba(255,255,255,.75);white-space:nowrap}
+header .who button{margin-left:8px;border:1px solid rgba(255,255,255,.4);background:none;color:#fff;font:inherit;font-size:12px;padding:3px 9px;cursor:pointer}
+.tabs{display:flex;gap:4px;margin-top:12px}
+.tab{border:0;background:none;color:#fff;opacity:.65;font:inherit;font-weight:700;padding:10px 14px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+.tab.on{opacity:1;border-bottom-color:var(--accent)}
+header .pad{height:16px}
+main .wrap{padding-top:22px;padding-bottom:50px;display:flex;flex-direction:column;gap:28px}
+section{display:flex;flex-direction:column;gap:12px;min-width:0}
+h2{font-size:18px;font-weight:700}
+h2 small{font-size:13px;font-weight:500;color:var(--mute);margin-left:6px}
+.hint{font-size:13px;color:var(--sub)}
+.form{background:var(--paper);padding:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.full{grid-column:1/-1}
+.choices{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+label{font-size:13px;font-weight:700;color:var(--sub)}
+.rk{display:inline-block;background:var(--navy);color:#fff;font-size:11px;padding:0 6px;margin-right:4px}
+.finbox{grid-column:1/-1;border:2px solid var(--accent-dark);background:#fff;padding:12px;display:flex;flex-direction:column;gap:6px}
+.finbox .t{font-weight:700;font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;background:var(--sky);white-space:nowrap}
+.pill.ok{background:var(--ok);color:#fff}
+input,select,textarea{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);padding:9px 10px;width:100%;min-width:0;border-radius:0}
+textarea{min-height:56px;resize:vertical}
+.sub{margin-top:6px}
+.acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:0;background:var(--accent);color:var(--navy);font:inherit;font-weight:700;padding:10px 18px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--accent-dark)}
+.btn.ghost{background:var(--sky)}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn.del{background:none;color:var(--red);border:1px solid var(--red)}
+.btn[disabled]{opacity:.5;cursor:default}
+.status{font-size:13px;color:var(--sub)}
+.status.err{color:var(--red)}
+.tw{overflow-x:auto;border-top:2px solid var(--navy)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;white-space:nowrap;font-size:14px}
+th{color:var(--mute);font-weight:500;font-size:12.5px}
+.num{text-align:right}
+tr.grp td{background:var(--paper);font-weight:700;font-size:12.5px;color:var(--sub)}
+tr.sum td{font-weight:700}
+td select{padding:5px 6px;font-size:13px;width:auto;max-width:200px}
+.bars{display:flex;height:10px;background:var(--line);min-width:120px}
+.bars span{display:block;height:100%}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--navy)}
+.kpis div{padding:14px 0 12px;border-bottom:1px solid var(--line)}
+.kpis div+div{padding-left:14px;border-left:1px solid var(--line)}
+.kpis b{display:block;font-size:28px;font-weight:700;line-height:1.15;white-space:nowrap}
+.kpis span{font-size:12.5px;color:var(--sub);white-space:nowrap}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--sub);flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools input,.tools select{width:auto;flex:1 1 150px}
+.empty{padding:24px 14px;text-align:center;color:var(--sub);background:var(--paper);font-size:14px}
+.muted{color:var(--mute)}
+.login{min-height:100vh;background:var(--navy);display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.lbox{background:#fff;width:100%;max-width:380px;padding:32px 26px 26px;display:flex;flex-direction:column;gap:12px}
+.lbox .k{font-size:12px;letter-spacing:1.5px;color:var(--mute);font-weight:700}
+.lbox h2{font-size:24px;font-weight:700;line-height:1.3;white-space:nowrap}
+.lbox .bar{width:48px;height:5px;background:var(--accent);margin:2px 0 6px}
+.lbox input{font-size:20px;letter-spacing:6px;text-align:center;padding:12px}
+.lbox .btn{padding:13px;font-size:16px}
+.lbox .foot{font-size:12px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px;margin-top:4px;line-height:1.7}
+.res{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;white-space:nowrap}
+.res.r1{background:var(--ok);color:#fff}.res.r2{background:var(--navy);color:#fff}.res.r3{background:var(--bar2);color:var(--navy)}
+.res.rx{background:#F3E3C2;color:#7A5212}.res.rw{background:var(--line);color:var(--sub)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.card{border:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.card .nm{font-size:16px;font-weight:700}
+.card .meta{font-size:12px;color:var(--mute)}
+.chain{list-style:none;display:flex;flex-direction:column;gap:4px}
+.chain li{display:grid;grid-template-columns:44px 1fr;gap:8px;font-size:14px;padding:3px 6px}
+.chain li span{font-size:12px;color:var(--mute)}
+.chain li.hit{background:var(--sky);font-weight:700}
+.card select{width:100%;max-width:none}
+.card .memo{font-size:12.5px;color:var(--sub);background:var(--paper);padding:6px 8px}
+.fl{display:flex;flex-direction:column;gap:4px}
+.fl label{font-size:12px}
+.finbox .field>label{position:absolute;left:-9999px}
+.lbox input::placeholder{letter-spacing:0;font-size:15px}
+.card .btns{display:flex;gap:6px;justify-content:flex-end}
+.ver{font-size:11px;color:var(--mute);text-align:center;padding:20px 0}
+@media (max-width:720px){
+  .form{grid-template-columns:minmax(0,1fr)}
+  .choices{grid-template-columns:minmax(0,1fr)}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpis div:nth-child(odd){padding-left:0;border-left:0}
+}
+</style>
+</head>
+<body>
+<header id="head" hidden>
+  <div class="wrap">
+    <div class="k">최고수학학원 · 중3 고교 선택</div>
+    <div class="row">
+      <h1>2027 고입 지망 현황</h1>
+      <div class="who" id="who" hidden></div>
+    </div>
+    <div class="tabs" id="tabs" hidden>
+      <button class="tab" id="tab-dash" hidden>학교별 현황</button>
+      <button class="tab" id="tab-stu" hidden>학생별 보기</button>
+      <button class="tab" id="tab-input">입력하기</button>
+    </div>
+    <div class="pad"></div>
+  </div>
+</header>
+
+<div class="login" id="gate">
+  <form class="lbox" id="lform" autocomplete="off">
+    <div class="k">BESTMATH · 최고수학학원</div>
+    <h2>2027 고입 지망 현황</h2>
+    <div class="bar"></div>
+    <label for="code">접속코드</label>
+    <input id="code" type="password" inputmode="numeric" autocomplete="off" placeholder="코드 입력">
+    <button class="btn" id="go" type="submit">로그인</button>
+    <p class="status err" id="gerr" role="alert"></p>
+    <p class="foot">선생님마다 코드가 다릅니다. 코드를 모르시면 원장님께 받아 주세요.<br>학생 연락처는 입력하지 않습니다.</p>
+  </form>
+</div>
+
+<main id="app" hidden>
+<div class="wrap">
+  <!-- 입력하기 -->
+  <div id="v-input" style="display:flex;flex-direction:column;gap:28px">
+    <section>
+      <h2 id="ftitle">학생 지망 입력</h2>
+      <p class="hint">학생 이름과 1·2·3지망을 넣어 주세요. 외고를 고르면 전공어 칸이 열립니다. <b>최종 합격 학교</b>는 발표 후에도 언제든 고칠 수 있습니다. 연락처는 적지 않습니다.</p>
+      <form class="form" id="form" autocomplete="off">
+        <div class="field"><label for="f-name">학생 이름</label><input id="f-name" maxlength="20" placeholder="예: 김OO"></div>
+        <div class="field"><label for="f-ms">중학교</label><input id="f-ms" maxlength="20" placeholder="예: 예송중"></div>
+        <div class="choices" id="choices"></div>
+        <div class="finbox"><div class="t">최종 합격 학교 <span class="pill">마지막까지 수정 가능</span></div><div id="finslot"></div></div>
+        <div class="field full"><label for="f-memo">메모</label><textarea id="f-memo" maxlength="300" placeholder="상담 내용, 고민 중인 점 등 (선택)"></textarea></div>
+        <div class="acts">
+          <button class="btn" type="submit" id="f-save">저장</button>
+          <button class="btn ghost" type="button" id="f-cancel" hidden>새 학생 입력으로</button>
+          <span class="status" id="f-status"></span>
+        </div>
+      </form>
+    </section>
+    <section>
+      <h2>내가 입력한 학생 <small id="mcount"></small></h2>
+      <p class="hint">최종 합격 학교는 카드에서 바로 바꿀 수 있습니다. 지망을 고치려면 '지망 수정'을 누르세요.</p>
+      <div id="mine"><div class="empty">불러오는 중…</div></div>
+    </section>
+  </div>
+
+  <!-- 원장님: 학교별 현황 -->
+  <div id="v-dash" style="display:none;flex-direction:column;gap:28px">
+    <section>
+      <div class="tools" style="justify-content:space-between;align-items:center"><span class="hint" id="upd"></span><button class="btn ghost sm" id="reload">새로고침</button></div>
+      <div class="kpis" id="kpis"></div>
+    </section>
+    <section>
+      <h2>학교별 1지망 지원자 수 <small>최종 합격과 비교</small></h2>
+      <p class="hint">'1지망 → 합격'은 그 학교를 1지망으로 쓴 학생 중 그 학교에 최종 합격한 수입니다. '최종 합격'은 몇 지망이었든 그 학교에 합격한 전체 수입니다.</p>
+      <div class="legend"><span><i style="background:var(--navy)"></i>1지망 지원</span><span><i style="background:var(--ok)"></i>최종 합격</span></div>
+      <div class="tw"><table id="t-school"></table></div>
+    </section>
+    <section>
+      <h2>외고 전공어 <small>1지망 · 최종 합격</small></h2>
+      <div class="tw"><table id="t-lang"></table></div>
+    </section>
+    <section>
+      <h2>선생님별 입력 <small>입력 안 한 선생님 확인용</small></h2>
+      <div class="tw"><table id="t-teach"></table></div>
+    </section>
+  </div>
+
+  <!-- 원장님: 학생별 보기 -->
+  <div id="v-stu" style="display:none;flex-direction:column;gap:20px">
+    <section>
+      <h2>학생별 지망과 최종 합격 <small id="acount"></small></h2>
+      <p class="hint">한 학생의 1·2·3지망과 최종 합격 학교를 나란히 봅니다. 합격한 지망은 연두색 줄로 표시됩니다. 최종 합격은 카드에서 바로 고칠 수 있습니다.</p>
+      <div class="tools">
+        <input id="q" placeholder="학생 이름·중학교 검색" aria-label="검색">
+        <select id="fs" aria-label="학교"><option value="">모든 학교</option></select>
+        <select id="fr" aria-label="결과"><option value="">결과 전체</option><option value="r1">1지망 합격</option><option value="r2">2지망 합격</option><option value="r3">3지망 합격</option><option value="rx">지망 외 합격</option><option value="rw">발표 전</option></select>
+        <select id="ft" aria-label="선생님"><option value="">모든 선생님</option></select>
+      </div>
+      <div id="cards" class="cards"></div>
+      <p class="hint">엑셀로 받으려면 구글 시트 '2027 고입 지망 현황'의 '지망' 탭에서 파일 → 다운로드를 쓰세요.</p>
+    </section>
+  </div>
+  <p class="ver">v2026-12-02c</p>
+</div>
+</main>
+
+<script>
+/* 학교 명단: 2026 고교선택설명회 5회차 + 연수여고(일반·IB). 서버 apps_script.gs의 SCHOOLS와 같게 */
+var GROUPS = [
+  {g:'자사고', list:['인천포스코고','인천하늘고']},
+  {g:'특목고', list:['인천국제고','인천외고','미추홀외고']},
+  {g:'여고',   list:['박문여고','해송고','옥련여고','인천여고','연수여고','연수여고 IB과정']},
+  {g:'남고',   list:['신송고','연송고','대건고','송도고']},
+  {g:'신설고', list:['첨단고','은송고']},
+  {g:'기타',   list:['기타']}
+];
+var LANGS = {
+  '인천외고':['영어-스페인어','영어-중국어','영어-일본어'],
+  '미추홀외고':['영어-스페인어','영어-중국어','영어-일본어','영어-프랑스어']
+};
+var ALL = [];
+GROUPS.forEach(function(x){ x.list.forEach(function(s){ if(s!=='기타') ALL.push(s); }); });
+var KEYS = ['c1','c2','c3','fin'];
+
+function $(s){ return document.querySelector(s); }
+function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function E(){ return {s:'',lang:''}; }
+
+/* ── 서버 호출 ──
+   학원 주소(best-eight-gold.vercel.app/hs-choice/)에서는 ENDPOINT(Apps Script 웹 앱)로 POST,
+   script.google.com 안에서 열리면 google.script.run, 파일로 열거나 ?demo=1 이면 가짜 서버(원장 0000 · 선생님 1111·2222) */
+var ENDPOINT = 'https:\/\/script.google.com/macros/s/AKfycbxFck3SkTeKQq814o9msi3lmG4XytKW2Ih83ZRVHZGJeDSuAkq_uzEkTyiGGmJS8z1n/exec';
+var LIVE = typeof google !== 'undefined' && google.script && google.script.run;
+var DEMO = location.protocol === 'file:' || /[?&]demo=1/.test(location.search);
+function call(fn){
+  var args = Array.prototype.slice.call(arguments,1);
+  if(LIVE) return new Promise(function(res,rej){ var r=google.script.run.withSuccessHandler(res).withFailureHandler(rej); r[fn].apply(r,args); });
+  if(DEMO) return new Promise(function(res,rej){ setTimeout(function(){ try{ res(MOCK[fn].apply(null,args)); }catch(e){ rej(e); } },150); });
+  return fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:args})})
+    .then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); });
+}
+var MOCK = (function(){
+  var codes={'0000':{role:'owner',name:'원장님'},'1111':{role:'teacher',name:'김선생'},'2222':{role:'teacher',name:'이선생'}};
+  var n=0, db=[
+    {id:'m1',teacher:'김선생',name:'예시학생A',ms:'예송중',memo:'',c1:{s:'인천외고',lang:'영어-스페인어'},c2:{s:'송도고',lang:''},c3:{s:'신송고',lang:''},fin:E(),at:0},
+    {id:'m2',teacher:'김선생',name:'예시학생B',ms:'현송중',memo:'',c1:{s:'연수여고 IB과정',lang:''},c2:{s:'연수여고',lang:''},c3:{s:'박문여고',lang:''},fin:{s:'연수여고 IB과정',lang:''},at:0},
+    {id:'m3',teacher:'이선생',name:'예시학생C',ms:'해송중',memo:'자사고 고민',c1:{s:'인천포스코고',lang:''},c2:{s:'첨단고',lang:''},c3:{s:'은송고',lang:''},fin:E(),at:0},
+    {id:'m4',teacher:'이선생',name:'예시학생D',ms:'예송중',memo:'',c1:{s:'미추홀외고',lang:'영어-프랑스어'},c2:{s:'인천외고',lang:'영어-중국어'},c3:{s:'송도고',lang:''},fin:{s:'미추홀외고',lang:'영어-프랑스어'},at:0}
+  ];
+  function who(c){ return codes[c]||{error:'wrong'}; }
+  function can(w,r){ return w.role==='owner'||r.teacher===w.name; }
+  return {
+    login:function(c){ return who(c); },
+    listMine:function(c){ var w=who(c); return w.error?w:{rows:db.filter(function(r){return r.teacher===w.name;})}; },
+    listAll:function(c){ var w=who(c); if(w.role!=='owner') return {error:'denied'}; return {rows:db.slice(),teachers:['김선생','이선생','박선생']}; },
+    saveStudent:function(c,rec){ var w=who(c); if(w.error) return w; if(!rec.name) return {error:'noname'};
+      var r=rec.id&&db.filter(function(x){return x.id===rec.id;})[0];
+      if(r){ if(!can(w,r)) return {error:'denied'}; Object.assign(r,rec); return {ok:true,id:r.id}; }
+      var o=Object.assign({},rec,{id:'n'+(++n),teacher:w.name,at:Date.now()}); db.push(o); return {ok:true,id:o.id}; },
+    setFinal:function(c,id,fin){ var w=who(c); var r=db.filter(function(x){return x.id===id;})[0]; if(!r) return {error:'gone'}; if(!can(w,r)) return {error:'denied'}; r.fin=fin; return {ok:true}; },
+    deleteStudent:function(c,id){ var w=who(c); db=db.filter(function(x){ return !(x.id===id&&can(w,x)); }); return {ok:true}; }
+  };
+})();
+
+var CODE='', ME=null, mine=[], all=[], teachers=[], editing=null, pendingDel=null;
+
+function errText(e){
+  var c = e && e.error;
+  if(c==='wrong') return '접속코드가 맞지 않습니다.';
+  if(c==='nocode') return '아직 코드가 정해지지 않았습니다. 시트 「선생님」 탭 원장님 줄에 코드를 넣어 주세요.';
+  if(c==='denied') return '이 학생은 다른 선생님이 입력해서 고칠 수 없습니다.';
+  if(c==='gone') return '이미 삭제된 학생입니다. 새로고침해 주세요.';
+  if(c==='noname') return '학생 이름을 넣어 주세요.';
+  return '저장하지 못했습니다. 잠시 후 다시 시도해 주세요.';
+}
+
+/* ── 선택 칸 ── */
+function schoolOpts(sel, empty){
+  var h='<option value="">'+esc(empty)+'<\/option>';
+  GROUPS.forEach(function(gr){
+    h+='<optgroup label="'+esc(gr.g)+'">';
+    gr.list.forEach(function(s){ h+='<option value="'+esc(s)+'"'+(s===sel?' selected':'')+'>'+esc(s==='기타'?'기타 (직접 입력)':s)+'<\/option>'; });
+    h+='<\/optgroup>';
+  });
+  return h;
+}
+function field(key, label, empty){
+  var d=document.createElement('div'); d.className='field';
+  d.innerHTML='<label for="c-'+key+'">'+label+'<\/label>'+
+    '<select id="c-'+key+'">'+schoolOpts('',empty)+'<\/select>'+
+    '<select id="c-'+key+'-l" class="sub" hidden aria-label="전공어"><\/select>'+
+    '<input id="c-'+key+'-e" class="sub" hidden maxlength="30" placeholder="학교 이름 입력" aria-label="학교 이름">';
+  d.querySelector('select').addEventListener('change',function(){ syncSub(key); });
+  return d;
+}
+function syncSub(key, lang){
+  var s=$('#c-'+key).value, l=$('#c-'+key+'-l'), e=$('#c-'+key+'-e');
+  if(LANGS[s]){ l.hidden=false; l.innerHTML='<option value="">전공어 선택 (미정이면 비워 두기)<\/option>'+LANGS[s].map(function(x){ return '<option'+(x===lang?' selected':'')+'>'+esc(x)+'<\/option>'; }).join(''); }
+  else { l.hidden=true; l.innerHTML=''; }
+  e.hidden = s!=='기타'; if(s!=='기타') e.value='';
+}
+function readC(key){
+  var s=$('#c-'+key).value;
+  if(s==='기타') s=$('#c-'+key+'-e').value.trim();
+  return {s:s, lang:LANGS[s]?$('#c-'+key+'-l').value:''};
+}
+function setC(key, c){
+  c=c||E(); var s=c.s||'';
+  var known = !s || ALL.indexOf(s)>=0;
+  $('#c-'+key).value = known? s : '기타';
+  syncSub(key, c.lang);
+  if(!known) $('#c-'+key+'-e').value=s;
+}
+[['c1','<span class="rk">1<\/span>1지망'],['c2','<span class="rk">2<\/span>2지망'],['c3','<span class="rk">3<\/span>3지망']].forEach(function(x){ $('#choices').appendChild(field(x[0],x[1],'선택 안 함')); });
+$('#finslot').appendChild(field('fin','최종 합격 학교','아직 발표 전'));
+
+function short(l){ return l.replace('영어-',''); }
+function label(c){ if(!c||!c.s) return ''; return c.lang? c.s+' · '+short(c.lang) : c.s; }
+
+/* ── 폼 ── */
+function resetForm(){
+  editing=null; $('#form').reset(); KEYS.forEach(function(k){ setC(k,null); });
+  $('#ftitle').textContent='학생 지망 입력'; $('#f-save').textContent='저장'; $('#f-cancel').hidden=true;
+}
+function loadForm(id){
+  var r=mine.filter(function(x){return x.id===id;})[0]; if(!r) return; editing=id;
+  $('#f-name').value=r.name; $('#f-ms').value=r.ms; $('#f-memo').value=r.memo;
+  KEYS.forEach(function(k){ setC(k,r[k]); });
+  $('#ftitle').textContent=r.name+' 학생 수정'; $('#f-save').textContent='수정 저장'; $('#f-cancel').hidden=false;
+  showView('input'); $('#form').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('#f-cancel').onclick=resetForm;
+$('#form').addEventListener('submit',function(ev){
+  ev.preventDefault();
+  var st=$('#f-status'); st.className='status';
+  var rec={id:editing||'', name:$('#f-name').value.trim(), ms:$('#f-ms').value.trim(), memo:$('#f-memo').value.trim()};
+  if(!rec.name){ st.className='status err'; st.textContent='학생 이름을 넣어 주세요.'; return; }
+  KEYS.forEach(function(k){ rec[k]=readC(k); });
+  $('#f-save').disabled=true; st.textContent='저장하는 중…';
+  call('saveStudent',CODE,rec).then(function(d){
+    if(d.error){ st.className='status err'; st.textContent=errText(d); return; }
+    st.textContent=rec.name+' 학생을 저장했습니다.'; resetForm(); refresh();
+  }).catch(function(){ st.className='status err'; st.textContent=errText(null); })
+    .then(function(){ $('#f-save').disabled=false; });
+});
+
+/* ── 표 ── */
+function finSel(id, fin){
+  fin=fin||E(); var h=['<option value="">아직 발표 전<\/option>'], found=!fin.s;
+  GROUPS.forEach(function(gr){
+    if(gr.g==='기타') return;
+    h.push('<optgroup label="'+esc(gr.g)+'">');
+    gr.list.forEach(function(s){
+      if(LANGS[s]) LANGS[s].forEach(function(l){ var on=fin.s===s&&fin.lang===l; if(on) found=true; h.push('<option value="'+esc(s+'|'+l)+'"'+(on?' selected':'')+'>'+esc(s+' · '+short(l))+'<\/option>'); });
+      var on=fin.s===s&&!(LANGS[s]&&fin.lang); if(on) found=true;
+      h.push('<option value="'+esc(s+'|')+'"'+(on?' selected':'')+'>'+esc(s+(LANGS[s]?' (전공어 미정)':''))+'<\/option>');
+    });
+    h.push('<\/optgroup>');
+  });
+  if(!found) h.push('<option value="'+esc(fin.s+'|')+'" selected>'+esc(fin.s)+'<\/option>');
+  return '<select aria-label="최종 합격 학교" data-fin="'+esc(id)+'">'+h.join('')+'<\/select>';
+}
+function chainHtml(r){
+  return [['c1','1지망'],['c2','2지망'],['c3','3지망']].map(function(x){
+    var hit=same(r.fin,r[x[0]]);
+    return '<li'+(hit?' class="hit"':'')+'><span>'+x[1]+'<\/span><div>'+(esc(label(r[x[0]]))||'<span class="muted">-<\/span>')+(hit?' ✓':'')+'<\/div><\/li>';
+  }).join('');
+}
+function renderMine(){
+  var rs=mine.slice().sort(function(a,b){ return a.name.localeCompare(b.name,'ko'); });
+  $('#mcount').textContent=rs.length? rs.length+'명':'';
+  if(!rs.length){ $('#mine').innerHTML='<div class="empty">아직 입력한 학생이 없습니다. 위 칸에 첫 학생을 넣고 저장하면 여기에 나타납니다.<\/div>'; return; }
+  $('#mine').innerHTML='<div class="cards">'+rs.map(function(r){
+    return '<div class="card"><div class="top"><div><div class="nm">'+esc(r.name)+'<\/div><div class="meta">'+esc(r.ms||'중학교 미입력')+'<\/div><\/div>'+resPill(result(r))+'<\/div>'+
+      '<ul class="chain">'+chainHtml(r)+'<\/ul>'+
+      '<div class="fl"><label>최종 합격 학교<\/label>'+finSel(r.id,r.fin)+'<\/div>'+
+      '<div class="btns"><button class="btn ghost sm" data-edit="'+esc(r.id)+'">지망 수정<\/button><button class="btn del sm" data-del="'+esc(r.id)+'">'+(pendingDel===r.id?'정말 삭제':'삭제')+'<\/button><\/div><\/div>';
+  }).join('')+'<\/div>';
+}
+
+document.addEventListener('click',function(e){
+  var ed=e.target.closest('[data-edit]'); if(ed){ loadForm(ed.dataset.edit); return; }
+  var dl=e.target.closest('[data-del]'); if(!dl) return;
+  var id=dl.dataset.del;
+  if(pendingDel!==id){ pendingDel=id; renderMine(); setTimeout(function(){ if(pendingDel===id){ pendingDel=null; renderMine(); } },4000); return; }
+  pendingDel=null; dl.disabled=true;
+  call('deleteStudent',CODE,id).then(function(d){ if(d.error) alert2(errText(d)); if(editing===id) resetForm(); refresh(); }).catch(function(){ alert2(errText(null)); });
+});
+document.addEventListener('change',function(e){
+  var s=e.target.closest('[data-fin]'); if(!s) return;
+  var p=s.value.split('|'), fin={s:p[0]||'', lang:p[1]||''};
+  s.disabled=true;
+  call('setFinal',CODE,s.dataset.fin,fin).then(function(d){ if(d.error) alert2(errText(d)); refresh(); })
+    .catch(function(){ alert2(errText(null)); refresh(); });
+});
+function alert2(m){ var st=$('#f-status'); st.className='status err'; st.textContent=m; }
+
+/* ── 원장님 현황 ── */
+function keyOf(c){ return c&&c.s? c.s : ''; }
+function same(a,b){ return !!(a&&b&&a.s&&a.s===b.s); }
+var RES={r1:'1지망 합격',r2:'2지망 합격',r3:'3지망 합격',rx:'지망 외 합격',rw:'발표 전'};
+function result(r){
+  if(!r.fin||!r.fin.s) return 'rw';
+  if(same(r.fin,r.c1)) return 'r1'; if(same(r.fin,r.c2)) return 'r2'; if(same(r.fin,r.c3)) return 'r3';
+  return 'rx';
+}
+function resPill(k){ return '<span class="res '+k+'">'+RES[k]+'<\/span>'; }
+function renderDash(){
+  var R=all, rc={r1:0,r2:0,r3:0,rx:0,rw:0};
+  R.forEach(function(r){ rc[result(r)]++; });
+  var who={}; R.forEach(function(r){ who[r.teacher]=(who[r.teacher]||0)+1; });
+  $('#upd').textContent='불러온 시각 '+new Date().toTimeString().slice(0,5);
+  $('#kpis').innerHTML=[[R.length,'입력된 학생'],[rc.r1,'1지망 합격'],[rc.r2+rc.r3,'2·3지망 합격'],[rc.rx,'지망 외 합격'],[rc.rw,'발표 전']]
+    .map(function(x){ return '<div><b>'+x[0]+'<\/b><span>'+x[1]+'<\/span><\/div>'; }).join('');
+
+  var cnt={};
+  function c(k){ return cnt[k]=cnt[k]||{c1:0,fin:0,hit:0}; }
+  R.forEach(function(r){
+    if(keyOf(r.c1)) c(keyOf(r.c1)).c1++;
+    if(keyOf(r.fin)) c(keyOf(r.fin)).fin++;
+    if(keyOf(r.c1)&&same(r.fin,r.c1)) c(keyOf(r.c1)).hit++;
+  });
+  var others=Object.keys(cnt).filter(function(k){ return ALL.indexOf(k)<0; }).sort();
+  var max=1; Object.keys(cnt).forEach(function(k){ max=Math.max(max,cnt[k].c1,cnt[k].fin); });
+  var z='<span class="muted">0<\/span>', tot={c1:0,fin:0,hit:0};
+  function w(n){ return (n/max*100).toFixed(1)+'%'; }
+  var h='<thead><tr><th>학교<\/th><th class="num">1지망 지원<\/th><th>1지망 · 합격<\/th><th class="num">1지망 → 합격<\/th><th class="num">최종 합격<\/th><\/tr><\/thead><tbody>';
+  GROUPS.forEach(function(gr){
+    var list=gr.g==='기타'?others:gr.list; if(!list.length) return;
+    h+='<tr class="grp"><td colspan="5">'+esc(gr.g)+'<\/td><\/tr>';
+    list.forEach(function(s){
+      var v=cnt[s]||{c1:0,fin:0,hit:0}; tot.c1+=v.c1; tot.fin+=v.fin; tot.hit+=v.hit;
+      h+='<tr><td>'+esc(s)+'<\/td><td class="num"><b>'+(v.c1||z)+'<\/b><\/td>'+
+        '<td><div style="display:flex;flex-direction:column;gap:3px;min-width:130px"><div class="bars" style="background:none"><span style="width:'+w(v.c1)+';background:var(--navy)"><\/span><\/div><div class="bars" style="background:none"><span style="width:'+w(v.fin)+';background:var(--ok)"><\/span><\/div><\/div><\/td>'+
+        '<td class="num">'+(v.c1? v.hit+' / '+v.c1 : z)+'<\/td>'+
+        '<td class="num">'+(v.fin?'<span class="pill ok">'+v.fin+'<\/span>':z)+'<\/td><\/tr>';
+    });
+  });
+  h+='<tr class="sum"><td>합계<\/td><td class="num">'+tot.c1+'<\/td><td><\/td><td class="num">'+tot.hit+' / '+tot.c1+'<\/td><td class="num">'+tot.fin+'<\/td><\/tr><\/tbody>';
+  $('#t-school').innerHTML=h;
+
+  var L='<thead><tr><th>학교 · 전공어<\/th><th class="num">1지망<\/th><th class="num">최종 합격<\/th><\/tr><\/thead><tbody>';
+  Object.keys(LANGS).forEach(function(s){
+    L+='<tr class="grp"><td colspan="3">'+esc(s)+'<\/td><\/tr>';
+    LANGS[s].concat(['']).forEach(function(l){
+      var vals=['c1','fin'].map(function(f){ return R.filter(function(r){ return r[f]&&r[f].s===s&&(r[f].lang||'')===l; }).length; });
+      if(l===''&&!vals.some(Boolean)) return;
+      L+='<tr><td>'+(l?esc(l):'<span class="muted">전공어 미정<\/span>')+'<\/td>'+vals.map(function(v){ return '<td class="num">'+(v||z)+'<\/td>'; }).join('')+'<\/tr>';
+    });
+  });
+  $('#t-lang').innerHTML=L+'<\/tbody>';
+
+  var names=teachers.slice(); Object.keys(who).forEach(function(n){ if(names.indexOf(n)<0) names.push(n); });
+  $('#t-teach').innerHTML='<thead><tr><th>선생님<\/th><th class="num">입력 학생<\/th><th class="num">최종 입력<\/th><\/tr><\/thead><tbody>'+
+    names.map(function(n){ var m=R.filter(function(r){ return r.teacher===n; }); var f=m.filter(function(r){ return r.fin&&r.fin.s; }).length;
+      return '<tr><td>'+esc(n)+'<\/td><td class="num">'+(m.length||'<span class="pill">아직 없음<\/span>')+'<\/td><td class="num">'+(f||z)+'<\/td><\/tr>'; }).join('')+'<\/tbody>';
+
+  var fs=$('#fs'), cur=fs.value;
+  fs.innerHTML='<option value="">모든 학교<\/option>'+ALL.concat(others).map(function(s){ return '<option'+(s===cur?' selected':'')+'>'+esc(s)+'<\/option>'; }).join('');
+  var ft=$('#ft'), ct=ft.value;
+  ft.innerHTML='<option value="">모든 선생님<\/option>'+names.map(function(n){ return '<option'+(n===ct?' selected':'')+'>'+esc(n)+'<\/option>'; }).join('');
+  renderAll();
+}
+function renderAll(){
+  var q=$('#q').value.trim(), fs=$('#fs').value, fr=$('#fr').value, ft=$('#ft').value;
+  var F=all.filter(function(r){
+    if(q && r.name.indexOf(q)<0 && r.ms.indexOf(q)<0) return false;
+    if(fs && !KEYS.some(function(f){ return keyOf(r[f])===fs; })) return false;
+    if(fr && result(r)!==fr) return false;
+    if(ft && r.teacher!==ft) return false;
+    return true;
+  }).sort(function(a,b){ return a.name.localeCompare(b.name,'ko'); });
+  $('#acount').textContent=F.length+'명';
+  if(!all.length){ $('#cards').innerHTML='<div class="empty" style="grid-column:1/-1">선생님들이 학생을 입력하면 여기에 학생별로 모입니다.<\/div>'; return; }
+  if(!F.length){ $('#cards').innerHTML='<div class="empty" style="grid-column:1/-1">조건에 맞는 학생이 없습니다.<\/div>'; return; }
+  $('#cards').innerHTML=F.map(function(r){
+    var k=result(r);
+    var chain=chainHtml(r);
+    return '<div class="card"><div class="top"><div><div class="nm">'+esc(r.name)+'<\/div><div class="meta">'+esc(r.ms||'중학교 미입력')+' · '+esc(r.teacher)+'<\/div><\/div>'+resPill(k)+'<\/div>'+
+      '<ul class="chain">'+chain+'<\/ul>'+
+      '<div class="fl"><label>최종 합격 학교<\/label>'+finSel(r.id,r.fin)+'<\/div>'+
+      (r.memo?'<div class="memo">'+esc(r.memo)+'<\/div>':'')+'<\/div>';
+  }).join('');
+}
+['#q','#fs','#fr','#ft'].forEach(function(s){ $(s).addEventListener('input',renderAll); });
+$('#reload').onclick=function(){ refresh(); };
+
+/* ── 탭·로그인 ── */
+function showView(v){
+  ['input','dash','stu'].forEach(function(x){
+    $('#tab-'+x).className='tab'+(v===x?' on':'');
+    $('#v-'+x).style.display=v===x?'flex':'none';
+  });
+}
+$('#tab-input').onclick=function(){ showView('input'); };
+$('#tab-dash').onclick=function(){ showView('dash'); };
+$('#tab-stu').onclick=function(){ showView('stu'); };
+
+function refresh(){
+  var jobs=[call('listMine',CODE).then(function(d){ if(!d.error){ mine=d.rows; renderMine(); } })];
+  if(ME.role==='owner') jobs.push(call('listAll',CODE).then(function(d){ if(!d.error){ all=d.rows; teachers=d.teachers||[]; renderDash(); } }));
+  return Promise.all(jobs).catch(function(){ alert2('목록을 불러오지 못했습니다. 새로고침해 주세요.'); });
+}
+function enter(code){
+  if(!code) return;
+  $('#gerr').textContent='확인하는 중…'; $('#go').disabled=true;
+  call('login',code).then(function(d){
+    if(d.error){ $('#gerr').textContent=errText(d); try{ sessionStorage.removeItem('gc'); }catch(e){} return; }
+    CODE=code; ME=d; try{ sessionStorage.setItem('gc',code); }catch(e){}
+    $('#gate').hidden=true; $('#head').hidden=false; $('#app').hidden=false; $('#tabs').hidden=false; $('#who').hidden=false;
+    $('#who').innerHTML=esc(d.name)+(d.role==='owner'?' · 전체 현황':' · 입력 화면')+'<button id="out">로그아웃<\/button>';
+    $('#out').onclick=function(){ try{ sessionStorage.removeItem('gc'); }catch(e){} location.reload(); };
+    if(d.role==='owner'){ $('#tab-dash').hidden=false; $('#tab-stu').hidden=false; showView('dash'); } else showView('input');
+    refresh();
+  }).catch(function(){ $('#gerr').textContent='연결하지 못했습니다. 잠시 후 다시 시도해 주세요.'; })
+    .then(function(){ $('#go').disabled=false; });
+}
+$('#lform').addEventListener('submit',function(e){ e.preventDefault(); enter($('#code').value.trim()); });
+try{ var saved=sessionStorage.getItem('gc'); if(saved) enter(saved); }catch(e){}
+</script>
+</body>
+</html>
