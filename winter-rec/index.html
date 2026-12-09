@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2027 윈터 추천 특강 작성</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 원내 업무 도구. 차분하고 빠르게, 선생님이 한 학생씩 적어 나가는 느낌.
+   IDEA: 담임 선생님의 추천 카드 — 학생 이름을 쓰고 옆 칸에 특강을 여섯 개까지 꽂는다.
+   PICTURE: 학생 줄마다 꽂힌 특강 칩 여섯 칸(빈 칸은 점선)과 진행 막대.
+   COLOUR and TYPE: 학원 안내 페이지와 같은 코발트 #1f4fd8 + 짙은 남색 띠 + 코럴 한 점 / Noto Sans KR.
+   LAYOUT: 남색 머리 띠(로그인한 선생님·진행률) → 학생 추가 → 학생 목록. 좁은 화면에서는 한 줄씩 쌓는다. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f6ff,#0c1224);--card:light-dark(#fff,#141d38);--ink:light-dark(#0f172a,#e8ecf8);--mut:light-dark(#55607a,#a6b0c8);
+--c1:light-dark(#1f4fd8,#7d9dff);--c1s:light-dark(#e6edff,#1a2a55);--ac:light-dark(#d93d31,#ff8a7d);--acs:light-dark(#fdeceb,#3b1e1c);--ok:light-dark(#0b7f6a,#3ccfae);--oks:light-dark(#e2f6f1,#123a33);--ln:light-dark(#dfe5f2,#25304f);--deep:#0e1a3a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.45}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.top{background:var(--deep);color:#fff;padding:clamp(22px,3vw,36px) max(4vw,16px) 26px}
+.wrap{max-width:1120px;margin:0 auto}
+h1{margin:0;font-size:clamp(26px,3.4vw,38px);font-weight:900;line-height:1.15;text-wrap:balance}
+.lead{margin:8px 0 0;color:#c5cde6;max-width:48em}
+.who{display:flex;gap:18px;flex-wrap:wrap;align-items:end;margin-top:20px}
+.me{font-size:20px;font-weight:900}.me small{display:block;font-size:13px;font-weight:500;color:#a9bfff}
+.stat b{display:block;font-size:28px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}.stat span{font-size:13px;color:#a9bfff}
+.meter{flex:1 1 200px;height:12px;border-radius:99px;background:#ffffff1f;overflow:hidden;align-self:center;display:flex}
+.meter i{display:block;height:100%;background:#7d9dff}.meter i.k{background:#3ccfae}
+main{padding:22px max(4vw,16px) 60px}
+.note{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px 18px;font-size:15px;color:var(--mut);margin-bottom:16px}
+.note b{color:var(--ink)}.note.warn{border-color:var(--ac);background:var(--acs);color:var(--ink)}
+select,input{min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid var(--ln);background:var(--card);font-size:16px;width:100%}
+.btn{border:0;background:var(--c1);color:#fff;font-weight:700;border-radius:12px;padding:0 18px;min-height:46px;white-space:nowrap}
+.btn.g{background:transparent;border:1.5px solid var(--ln);color:var(--ink)}.btn.ok{background:var(--ok)}.btn.x{background:transparent;border:1.5px solid var(--ac);color:var(--ac)}
+.pickme{background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:24px;max-width:560px}
+.pickme h2{margin:0 0 6px;font-size:22px}.pickme p{margin:0 0 14px;color:var(--mut)}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.tg button{border:1.5px solid var(--ln);background:var(--bg);border-radius:12px;min-height:48px;font-weight:700}
+.tg button[aria-pressed=true]{border-color:var(--c1);background:var(--c1);color:#fff}
+.add{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,110px) minmax(0,1fr) auto;gap:10px;background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:16px;align-items:end}
+.add label{display:block;font-size:13px;font-weight:700;color:var(--mut);margin-bottom:4px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:22px 0 10px}
+.tools h2{margin:0;font-size:19px;font-weight:900;flex:1 1 auto}
+.tools input{width:auto;flex:0 1 220px}
+.list{background:var(--card);border:1px solid var(--ln);border-radius:18px;overflow:hidden}
+.st{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) auto;gap:8px 16px;padding:14px 16px;border-top:1px solid var(--ln);align-items:start}
+.st:first-child{border-top:0}
+.nm b{font-size:17px;font-weight:700}.nm small{display:block;font-size:13px;color:var(--mut)}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px;background:var(--c1s);color:var(--c1);white-space:nowrap}
+.slots{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:2px;background:var(--c1s);border-radius:99px;padding:3px 4px 3px 12px;font-size:14px;min-height:36px}
+.chip em{font-style:normal;color:var(--c1);font-weight:900;margin-right:4px}
+.chip button{border:0;background:none;color:var(--mut);min-width:30px;min-height:30px;font-size:17px;border-radius:50%}
+.slot{display:inline-flex;align-items:center;border:1.5px dashed var(--ln);border-radius:99px;padding:0 14px;min-height:36px;font-size:14px;color:var(--mut);background:transparent}
+.slot.go{border-color:var(--c1);color:var(--c1);font-weight:700}
+.memo{grid-column:2/-1}.memo input{min-height:40px;font-size:15px;padding:8px 12px}
+.state{text-align:right;font-size:13px;white-space:nowrap;color:var(--mut);display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.state b{font-size:13px}.state .del{border:0;background:none;color:var(--mut);font-size:13px;text-decoration:underline;min-height:32px;padding:0}
+.s-ok{color:var(--ok)}.s-fix{color:var(--ac)}.s-wait{color:var(--c1)}
+.fixnote{grid-column:2/-1;background:var(--acs);border-radius:10px;padding:8px 12px;font-size:14px}
+.pick{grid-column:1/-1;background:var(--bg);border:1px solid var(--ln);border-radius:14px;padding:12px}
+.ptop{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.ptop input{flex:1 1 200px;width:auto;min-height:40px;font-size:15px}
+.ptabs{display:flex;gap:6px;flex-wrap:wrap}
+.ptabs button{border:1.5px solid var(--ln);background:var(--card);border-radius:99px;padding:4px 14px;min-height:38px;font-weight:700;font-size:14px}
+.ptabs button[aria-pressed=true]{background:var(--c1);border-color:var(--c1);color:#fff}
+.cnt{font-size:14px;font-weight:700;color:var(--c1);margin-left:auto;white-space:nowrap}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px}
+.opt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;text-align:left;border:1.5px solid var(--ln);background:var(--card);border-radius:12px;padding:8px 12px;min-height:44px}
+.opt[aria-pressed=true]{border-color:var(--c1);background:var(--c1s)}
+.opt i{grid-row:1/span 2;width:22px;height:22px;border-radius:6px;border:2px solid var(--ln);margin-top:2px;font-style:normal;display:grid;place-items:center;font-size:12px;font-weight:900;color:#fff}
+.opt[aria-pressed=true] i{background:var(--c1);border-color:var(--c1)}
+.opt b{font-size:15px}.opt span{font-size:13px;color:var(--mut)}
+.prow{display:flex;justify-content:flex-end;margin-top:10px}
+.sum{width:100%;border-collapse:collapse;background:var(--card);font-size:15px}
+.sum th{background:var(--c1s);text-align:left;font-size:13px;padding:10px 12px;white-space:nowrap}
+.sum td{padding:10px 12px;border-top:1px solid var(--ln);vertical-align:top}
+.sum td.n{text-align:right;font-variant-numeric:tabular-nums}
+.sum tr.sel td{background:var(--c1s)}
+.sum button{border:0;background:none;color:var(--c1);font-weight:700;padding:0;min-height:32px;text-align:left}
+.sum small{display:block;color:var(--mut);font-size:12px}
+.scroll{overflow-x:auto;border:1px solid var(--ln);border-radius:16px}
+.arow{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) auto;gap:8px 14px;padding:12px 16px;border-top:1px solid var(--ln);align-items:start}
+.arow:first-child{border-top:0}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}.acts .btn{min-height:38px;padding:0 12px;font-size:14px}
+.mm{font-size:14px;color:var(--mut);margin-top:4px}
+.fixbox{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}.fixbox input{flex:1 1 260px;width:auto}
+.empty{padding:22px;text-align:center;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--deep);color:#fff;border-radius:12px;padding:10px 18px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+@media(max-width:760px){.add{grid-template-columns:minmax(0,1fr) minmax(0,110px)}.add .sc,.add .btn{grid-column:1/-1}.st,.arow{grid-template-columns:minmax(0,1fr) auto}.st .slots,.arow .rc{grid-column:1/-1;grid-row:2}.memo,.fixnote{grid-column:1/-1}.acts{grid-column:1/-1;justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header class="top"><div class="wrap">
+ <h1>2027 윈터 · 학생별 추천 특강</h1>
+ <p class="lead">담당 학생 이름을 적고, 학생마다 들으면 좋을 겨울방학 특강을 목록에서 눌러 최대 6개까지 넣어 주세요. 선생님 개인 코드로 들어오며, 작성한 내용은 선생님 본인과 원장님만 볼 수 있고, 원장님 확인 뒤 학부모용 「우리 아이 추천 특강 찾기」에 들어갑니다.</p>
+ <div class="who" id="who"></div>
+</div></header>
+<main><div class="wrap" id="view"><p class="empty">불러오는 중…</p></div></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>{
+
+const TEACHERS=['이수빈','박리라','이세라','김가현','김성하','최현정','박민채','최진선','이기정','박지은','김종원','호두리','김은리','박준서'];
+const MAX=6;
+const C=[
+['g1-1','g1','공통수학1 응용반','화목','17:00~20:00','김은리'],['g1-2','g1','공통수학1 응용+심화반','월수금','17:00~20:00','김은리'],['g1-3','g1','공통수학1 심화반','수금','16:30~19:30','박준서'],['m-10','g1','공통수학1 응용강화반','화목','12:30~15:00','박리라'],
+['g1-5','g1','공통수학2 개념반','월수금','21:00~23:00','이수빈'],['g1-6','g1','공통수학2 응용반','월수금','14:15~16:15','박지은'],['g1-7','g1','공통수학2 응용반','화목','13:00~16:00','이기정'],['g1-8','g1','공통수학2 응용반','화목','16:30~19:30','박준서'],['g1-9','g1','공통수학2 심화반','화목','20:00~23:00','박지은'],['g1-10','g1','공통수학2 응용+심화반','월수금','14:15~16:15','김종원'],
+['g2-1','g2','대수 개념반','월수금','20:00~23:00','김은리'],['g2-4','g2','대수 개념반','화목','20:00~23:00','김은리'],['g2-2','g2','대수 응용+심화반','수금','13:30~16:30','박준서'],['g2-3','g2','대수 응용+심화반','화목','20:00~23:00','박준서'],
+['g2-5','g2','미적분1 A반','월수금','18:30~20:30','박지은'],['g2-6','g2','미적분1 B반','월수금','18:30~20:30','김종원'],['g2-7','g2','미적분1 C반','월수금','20:30~22:00','이기정'],['g2-8','g2','미적분1 D반','월수','12:00~15:00','이수빈'],['g2-9','g2','미적분1 E반','화목','16:00~19:00','이수빈'],['g2-10','g2','미적분1 F반','화목','13:30~16:30','박준서'],['g2-11','g2','미적분1 P반','월금','20:00~23:00','황명연 원장'],
+['g2-12','g2','기하 개념반','목토','목 20:00~23:00 · 토 10:00~13:00','황명연 원장·김종원'],['g2-13','g2','기하 개념반','토','13:00~16:00','김종원'],['g2-14','g2','기하 개념반','화목','13:00~16:00','이수빈'],
+['g3-1','g3','확률과 통계 개념반','수금','20:00~23:00','박준서'],['g3-5','g3','확률과 통계 개념반','화목','16:30~19:30','이기정'],['g3-2','g3','미적분2 개념반','화목','16:30~19:30','박지은'],['g3-3','g3','고3 정시반','화일','13:00~16:00','황명연 원장'],['g3-4','g3','고3 최저등급 대비반','일','16:00~19:00','황명연 원장'],
+['m-1','m','중2-1 응용강화반','월수금','13:00~15:00','이세라'],['m-2','m','중2-1 응용강화반','화목','12:30~15:00','이세라'],['m-3','m','중2-2 개념반','월수금','14:30~16:30','최현정'],['m-4','m','중2-2 개념반','화목','12:30~15:00','최현정'],['m-5','m','중3-1 응용강화반','월수금','13:00~15:00','김성하'],['m-6','m','중3-1 응용강화반','화목','12:30~15:00','김성하'],['m-7','m','중3-2 개념반','월수금','13:00~15:00','김가현'],['m-8','m','중3-2 개념반','월수금','13:00~15:00','박리라'],['m-9','m','중3-2 개념반','화목','12:30~15:00','김가현'],
+['mihol-1','sch','미추홀외고 18기 공통수학1','토일','10:00~13:00','호두리'],['posco-1','sch','포스코고 13기 공통수학1','수토','수 17:00~20:00 · 토 19:00~22:00','황명연 원장'],['posco-2','sch','포스코고 13기 공통수학2','화목','20:00~23:00','박지은'],['posco-3','sch','포스코고 12기 대수','수토','20:00~23:00','황명연 원장'],['posco-4','sch','포스코고 12기 미적분1','월금','20:00~23:00','황명연 원장'],['incheon-1','sch','인천외고 27학번 공통수학1','토일','14:00~17:00','박준서'],['incheon-2','sch','인천외고 26학번 대수','토일','17:00~20:00','박준서'],['intl-1','sch','인천국제고 20기 공통수학1','토일','14:00~17:00','박준서'],['intl-2','sch','인천국제고 19기 대수','토일','17:00~20:00','박준서'],
+['haru','etc','최고의 하루 (오전 집중 관리)','월~금','08:30~12:40','']
+].map(r=>({id:r[0],k:r[1],s:r[2],d:r[3],t:r[4],who:r[5]}));
+const BY=Object.fromEntries(C.map(c=>[c.id,c]));
+const PT=[['m','중등'],['g1','고1'],['g2','고2'],['g3','고3'],['sch','학교별 전용반'],['etc','최고의 하루']];
+const GR=['중1','중2','중3','고1','고2','고3'];
+const defTab=g=>/^중/.test(g||'')?'m':({고1:'g1',고2:'g2',고3:'g3'})[g]||'m';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+/* 2027 윈터 학생별 추천 특강 — 화면 로직 (build_winter_rec.py가 index.html로 묶음)
+   학원 주소(best-eight-gold.vercel.app/winter-rec/)에서는 ENDPOINT(고입 지망 현황 웹 앱)로 POST.
+   파일로 열거나 ?demo=1 이면 가짜 서버(원장 0000 · 선생님 1111 김종원 · 2222 박지은) */
+const ENDPOINT='https:\/\/script.google.com/macros/s/AKfycbxFck3SkTeKQq814o9msi3lmG4XytKW2Ih83ZRVHZGJeDSuAkq_uzEkTyiGGmJS8z1n/exec';
+const DEMO=location.protocol==='file:'||/[?&]demo=1/.test(location.search);
+const MOCK=(()=>{const codes={'0000':{role:'owner',name:'원장님'},'1111':{role:'teacher',name:'김종원'},'2222':{role:'teacher',name:'박지은'}};
+  let rows=[{id:'sdemo1',teacher:'박지은',n:'이바다',g:'고1',sc:'신송고',courses:['g1-6','g1-9'],memo:'',at:Date.now()-9e6,first:1,rev:null}];
+  const who=c=>codes[c]||null;
+  return{
+    wrMine:c=>{const w=who(c);if(!w)return{error:'wrong'};return{name:w.name,role:w.role,rows:rows.filter(r=>r.teacher===w.name).map(r=>({...r}))}},
+    wrAll:c=>{const w=who(c);if(!w)return{error:'wrong'};if(w.role!=='owner')return{error:'denied'};return{rows:rows.map(r=>({...r})),teachers:TEACHERS.slice()}},
+    wrSave:(c,rec)=>{const w=who(c);if(!w)return{error:'wrong'};const at=Date.now();const i=rows.findIndex(r=>r.id===rec.id);
+      if(i>=0&&rows[i].teacher!==w.name&&w.role!=='owner')return{error:'denied'};
+      const o=i>=0?rows[i]:{id:rec.id,teacher:w.name,first:at,rev:null};Object.assign(o,{n:rec.n,g:rec.g,sc:rec.sc,courses:rec.courses.slice(0,6),memo:rec.memo,at});if(i<0)rows.push(o);return{ok:true,at}},
+    wrDelete:(c,id)=>{rows=rows.filter(r=>r.id!==id);return{ok:true}},
+    wrReview:(c,ids,state,note)=>{const at=Date.now();[].concat(ids).forEach(id=>{const r=rows.find(x=>x.id===id);if(r)r.rev={state,note,at}});return{ok:true,at}}
+  }})();
+function api(fn,...args){
+  if(DEMO)return new Promise((res,rej)=>setTimeout(()=>{try{res(JSON.parse(JSON.stringify(MOCK[fn](...args))))}catch(e){rej(e)}},150));
+  return fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args})}).then(r=>r.json());
+}
+const tname=n=>!n?'':/(선생님|원장님|님)$/.test(n)?n:n+' 선생님';
+let CODE='',ME=null,ready=false,err='',busy=false;
+let rows=[],teachers=[];                 // 선생님: 내 학생 / 원장: 전체
+let open=null,ptab={},pq={},q='',adT='';
+const timers={};
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)}
+const isAdmin=()=>ME&&ME.role==='owner';
+const doneS=s=>s&&s.courses&&s.courses.length>0;
+function stOf(s){const v=s.rev;
+  if(!doneS(s))return ['특강 미선택',''];
+  if(v&&v.at>=(s.at||0))return v.state==='ok'?['확인 완료','s-ok']:['수정 요청','s-fix'];
+  return ['확인 대기','s-wait']}
+const errText=d=>d.error==='wrong'?'코드가 맞지 않아요. 다시 확인해 주세요.':d.error==='nocode'?'아직 코드가 등록되지 않았어요. 원장님께 문의해 주세요.':d.error==='denied'?'이 코드로는 할 수 없는 일이에요.':'잠시 뒤 다시 시도해 주세요.';
+/* 저장: 학생 한 명씩, 0.6초 모아서 */
+function saveS(s){s.at=Date.now();render();clearTimeout(timers[s.id]);
+  timers[s.id]=setTimeout(async()=>{delete timers[s.id];
+    try{const d=await api('wrSave',CODE,{id:s.id,n:s.n,g:s.g,sc:s.sc||'',courses:s.courses||[],labels:(s.courses||[]).map(id=>BY[id]?BY[id].s+' '+BY[id].d:id),memo:s.memo||''});
+      if(d.error){toast('저장하지 못했어요: '+errText(d));return}
+      s.at=d.at;render();toast('저장했어요')}catch(_){toast('저장하지 못했어요. 인터넷 연결을 확인해 주세요.')}},600)}
+function upd(id,f){const s=rows.find(x=>x.id===id);if(!s)return;f(s);saveS(s)}
+/* ---------- 로그인 ---------- */
+function loginView(){return `<form class="pickme" id="lf"><h2>선생님 코드로 들어오기</h2><p>원장님께 받은 개인 코드를 넣어 주세요. 「고입 지망 현황」과 같은 코드예요. 선생님은 자기가 적은 학생만 볼 수 있어요.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><input id="lc" type="password" autocomplete="off" inputmode="text" placeholder="접속 코드" aria-label="접속 코드" style="flex:1 1 200px;width:auto"><button class="btn" type="submit" ${busy?'disabled':''}>${busy?'확인 중…':'들어가기'}</button></div>
+${err?`<p class="mm s-fix" role="alert">${esc(err)}</p>`:''}${DEMO?'<p class="mm">미리보기: 원장 0000 · 김종원 1111 · 박지은 2222</p>':''}</form>`}
+/* ---------- 선생님 화면 ---------- */
+function headMe(){
+  const L=rows,n=L.length,d=L.filter(doneS).length,k=L.filter(s=>stOf(s)[0]==='확인 완료').length;
+  return `<div class="me">${esc(tname(ME.name))}<small><button type="button" data-out="1" style="border:0;background:none;color:#a9bfff;padding:0;text-decoration:underline;font-size:13px">나가기</button></small></div><div class="stat"><b>${d} / ${n}</b><span>특강 고른 학생</span></div><div class="stat"><b>${k}</b><span>원장님 확인</span></div><div class="meter" role="img" aria-label="진행 ${n?Math.round(d/n*100):0}%"><i class="k" style="width:${n?k/n*100:0}%"></i><i style="width:${n?(d-k)/n*100:0}%"></i></div>`}
+function slots(s){const a=(s.courses||[]).map((id,i)=>BY[id]?`<span class="chip"><em>${i+1}</em>${esc(BY[id].s)} · ${esc(BY[id].d)}<button type="button" data-rm="${id}" data-sid="${s.id}" aria-label="${esc(BY[id].s)} 빼기">×</button></span>`:'');
+  const n=a.length;if(n<MAX)a.push(`<button type="button" class="slot go" data-open="${s.id}" aria-expanded="${open===s.id}">+ ${n+1}순위 특강 고르기</button><span class="slot" style="border:0;padding:0 4px">${n} / ${MAX}</span>`);
+  else a.push(`<button type="button" class="slot go" data-open="${s.id}" aria-expanded="${open===s.id}">바꾸기</button>`);
+  return a.join('')}
+function picker(s){const sel=s.courses||[],pt=ptab[s.id]||defTab(s.g),kw=(pq[s.id]||'').trim(),full=sel.length>=MAX;
+  const list=C.filter(c=>kw?(c.s+c.d+c.who).replace(/\s/g,'').includes(kw.replace(/\s/g,'')):c.k===pt);
+  return `<div class="pick"><div class="ptop"><input data-pq="${s.id}" placeholder="강의 찾기 (예: 기하, 포스코, 미적분1)" value="${esc(kw)}" aria-label="강의 찾기"><span class="cnt">${sel.length} / ${MAX}개 골랐어요</span></div>
+${kw?'':`<div class="ptabs" style="margin-bottom:10px">${PT.map(([k,n])=>`<button type="button" data-pt="${k}" data-sid="${s.id}" aria-pressed="${pt===k}">${n}</button>`).join('')}</div>`}
+<div class="opts">${list.length?list.map(c=>{const i=sel.indexOf(c.id),on=i>=0;return `<button type="button" class="opt" data-tg="${c.id}" data-sid="${s.id}" aria-pressed="${on}" ${!on&&full?'disabled':''}><i>${on?i+1:''}</i><b>${esc(c.s)}</b><span>${esc(c.d)} ${esc(c.t)}${c.who?' · '+esc(c.who):''}</span></button>`}).join(''):'<p class="empty">맞는 강의가 없어요.</p>'}</div>
+${full?`<p class="mm">${MAX}개를 모두 골랐어요. 바꾸려면 고른 강의를 한 번 더 눌러 빼 주세요.</p>`:''}
+<div class="prow"><button type="button" class="btn" data-close="1">다 골랐어요</button></div></div>`}
+function rowMe(s){const [st,sc]=stOf(s),v=s.rev;
+  return `<div class="st" id="row-${s.id}"><div class="nm"><b>${esc(s.n)}</b><span class="tag">${esc(s.g)}</span>${s.sc?`<small>${esc(s.sc)}</small>`:''}</div>
+<div class="slots">${slots(s)}</div>
+<div class="state ${sc}"><b>${st}</b><button type="button" class="del" data-del="${s.id}">${open==='del-'+s.id?'정말 지울까요? 한 번 더 누르기':'학생 지우기'}</button></div>
+${st==='수정 요청'&&v&&v.note?`<div class="fixnote"><b>원장님:</b> ${esc(v.note)}</div>`:''}
+<div class="memo"><input data-memo="${s.id}" aria-label="${esc(s.n)} 메모" placeholder="메모 (예: 진도 빠름 → 심화반 권장)" value="${esc(s.memo||'')}"></div>
+${open===s.id?picker(s):''}</div>`}
+function meView(){
+  const L=rows.filter(s=>!q||s.n.includes(q)),fix=rows.filter(s=>stOf(s)[0]==='수정 요청').length;
+  return `${fix?`<div class="note warn"><b>원장님 수정 요청 ${fix}건</b>이 있어요. 빨간 표시가 있는 학생을 확인해 주세요.</div>`:''}
+<form class="add" id="addf"><div><label for="a-n">학생 이름</label><input id="a-n" autocomplete="off" placeholder="예: 김하늘"></div>
+<div><label for="a-g">2027년 학년</label><select id="a-g"><option value="">선택</option>${GR.map(g=>`<option>${g}</option>`).join('')}</select></div>
+<div class="sc"><label for="a-s">학교 (선택)</label><input id="a-s" autocomplete="off" placeholder="예: 신송고"></div><button class="btn" type="submit">학생 추가</button></form>
+<div class="tools"><h2>내 학생 ${rows.length}명</h2>${rows.length>6?`<input id="f-q" placeholder="이름 찾기" value="${esc(q)}" aria-label="학생 이름 찾기">`:''}</div>
+<div class="list">${L.length?L.map(rowMe).join(''):'<p class="empty">위에 학생 이름과 학년을 적고 <b>학생 추가</b>를 눌러 주세요.</p>'}</div>`}
+/* ---------- 원장 화면 ---------- */
+function byT(){const m={};for(const r of rows)(m[r.teacher]=m[r.teacher]||[]).push(r);return m}
+function adView(){
+  const G=byT(),order=t=>{const i=teachers.indexOf(t);return i<0?999:i};
+  const T=Object.keys(G).sort((a,b)=>order(a)-order(b));
+  const rowsH=T.map(t=>{const L=G[t],c=k=>L.filter(s=>stOf(s)[0]===k).length;
+    return `<tr class="${t===adT?'sel':''}"><td><button type="button" data-adt="${esc(t)}">${esc(tname(t))}</button></td><td class="n">${L.length}</td><td class="n">${L.filter(doneS).length}</td><td class="n">${c('확인 대기')}</td><td class="n">${c('확인 완료')}</td><td class="n">${c('수정 요청')}</td></tr>`}).join('');
+  const missing=teachers.filter(t=>!G[t]);
+  let det='';
+  if(adT&&G[adT]){const L=G[adT].filter(doneS);
+    det=`<div class="tools"><h2>${esc(tname(adT))} 작성분 ${L.length}명</h2><button class="btn ok" type="button" data-okall="1">확인 대기 모두 확인</button></div>
+<div class="list">${L.length?L.map(s=>{const [st,sc]=stOf(s),v=s.rev;
+  return `<div class="arow" id="ar-${s.id}"><div class="nm"><b>${esc(s.n)}</b><span class="tag">${esc(s.g)}</span>${s.sc?`<small>${esc(s.sc)}</small>`:''}</div>
+<div class="rc"><div class="slots">${s.courses.map((id,i)=>BY[id]?`<span class="chip" style="padding-right:12px"><em>${i+1}</em>${esc(BY[id].s)} · ${esc(BY[id].d)} ${esc(BY[id].t)}</span>`:'').join('')}</div>${s.memo?`<div class="mm">메모: ${esc(s.memo)}</div>`:''}${st==='수정 요청'&&v&&v.note?`<div class="mm s-fix">요청: ${esc(v.note)}</div>`:''}</div>
+<div class="acts"><span class="state ${sc}"><b>${st}</b></span><button class="btn ok" type="button" data-ok="${s.id}">확인</button><button class="btn x" type="button" data-fix="${s.id}">수정 요청</button></div></div>`}).join(''):'<p class="empty">아직 특강을 고른 학생이 없어요.</p>'}</div>`}
+  return `<div class="note"><b>원장 확인</b> · 선생님은 각자 자기 학생만 볼 수 있고, 이 화면은 원장 코드로만 보입니다. 선생님 이름을 누르면 작성 내용이 나옵니다. <b>확인</b>한 학생만 학부모용 추천 검색에 넣습니다. <button type="button" class="btn g" data-reload="1" style="min-height:34px;margin-left:6px">새로 불러오기</button></div>
+<div class="scroll"><table class="sum"><thead><tr><th>선생님</th><th>학생</th><th>특강 고름</th><th>확인 대기</th><th>확인 완료</th><th>수정 요청</th></tr></thead><tbody>${rowsH||'<tr><td colspan="6" class="empty">아직 작성한 선생님이 없어요.</td></tr>'}</tbody></table></div>
+${missing.length?`<p class="mm">아직 작성하지 않은 선생님: ${missing.map(t=>esc(tname(t))).join(', ')}</p>`:''}
+${det}<div class="tools"><button class="btn g" type="button" id="csv">확인 완료 목록 복사 (엑셀 붙여넣기용)</button></div>`}
+function render(){
+  const ae=document.activeElement,fid=ae&&ae.id,fm=ae&&ae.dataset&&(ae.dataset.memo||ae.dataset.pq),fk=ae&&ae.dataset&&(ae.dataset.memo?'memo':ae.dataset.pq?'pq':''),val=ae&&ae.value,pos=ae&&ae.selectionStart;
+  $('who').innerHTML=!ME?'':isAdmin()?`<div class="me">원장님 화면<small><button type="button" data-out="1" style="border:0;background:none;color:#a9bfff;padding:0;text-decoration:underline;font-size:13px">나가기</button></small></div>`:headMe();
+  $('view').innerHTML=!ready?'<p class="empty">불러오는 중…</p>':!ME?loginView():isAdmin()?adView():meView();
+  const el=fk?document.querySelector(`[data-${fk}="${fm}"]`):fid&&fid!=='lc'?$(fid):null;
+  if(el){if(fk||fid==='f-q')el.value=val;el.focus();try{el.setSelectionRange(pos,pos)}catch(_){}}
+  if(!ME&&ready&&!busy){const c=$('lc');if(c&&document.activeElement!==c)c.focus()}
+}
+async function enter(code){busy=true;err='';render();
+  try{const d=await api('wrMine',code);
+    if(d.error){err=errText(d);ME=null;try{sessionStorage.removeItem('wc')}catch(_){}}
+    else{CODE=code;ME={name:d.name,role:d.role};try{sessionStorage.setItem('wc',code)}catch(_){}
+      if(d.role==='owner')await loadAll();else rows=d.rows||[]}}
+  catch(_){err='연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.'}
+  busy=false;ready=true;render()}
+async function loadAll(){const d=await api('wrAll',CODE);if(d.error){err=errText(d);return}rows=d.rows||[];teachers=d.teachers||[]}
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.out){try{sessionStorage.removeItem('wc')}catch(_){}location.reload()}
+  else if(d.reload){await loadAll();render();toast('새로 불러왔어요')}
+  else if(d.open){open=open===d.open?null:d.open;render()}
+  else if(d.close){open=null;render()}
+  else if(d.pt){ptab[d.sid]=d.pt;render()}
+  else if(d.tg||d.rm){upd(d.sid,s=>{const c=s.courses||[],i=c.indexOf(d.tg||d.rm);if(i>=0)c.splice(i,1);else if(c.length<MAX)c.push(d.tg);s.courses=c})}
+  else if(d.del){if(open==='del-'+d.del){const id=d.del;clearTimeout(timers[id]);delete timers[id];const keep=rows;rows=rows.filter(s=>s.id!==id);open=null;render();
+      try{const r=await api('wrDelete',CODE,id);if(r.error){rows=keep;render();toast('지우지 못했어요')}else toast('지웠어요')}catch(_){rows=keep;render();toast('지우지 못했어요')}}
+    else{open='del-'+d.del;render()}}
+  else if(d.adt){adT=adT===d.adt?'':d.adt;render()}
+  else if(d.ok){await review(d.ok,'ok','')}
+  else if(d.fix){openFix(d.fix)}
+  else if(d.fixsend){const i=document.querySelector(`[data-fixin="${d.fixsend}"]`);await review(d.fixsend,'fix',i?i.value.trim():'')}
+  else if(d.okall){const L=rows.filter(s=>s.teacher===adT&&stOf(s)[0]==='확인 대기');if(!L.length){toast('확인 대기가 없어요');return}await review(L.map(s=>s.id),'ok','')}
+  else if(b.id==='csv')copyCSV();
+});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.memo){const v=t.value.slice(0,300);upd(t.dataset.memo,s=>{s.memo=v})}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='f-q'){q=t.value.trim();render()}else if(t.dataset.pq){pq[t.dataset.pq]=t.value;render()}});
+document.addEventListener('submit',e=>{e.preventDefault();
+  if(e.target.id==='lf'){const c=$('lc').value.trim();if(c&&!busy)enter(c);return}
+  if(e.target.id!=='addf')return;
+  const n=$('a-n').value.replace(/\s/g,''),g=$('a-g').value,sc=$('a-s').value.trim();
+  if(!n||!g){toast('학생 이름과 학년을 넣어 주세요');return}
+  if(rows.some(s=>s.n===n&&(s.sc||'')===sc)){toast('이미 적은 학생이에요');return}
+  const id='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const s={id,teacher:ME.name,n,g,sc,courses:[],memo:'',at:Date.now(),rev:null};rows.unshift(s);open=id;saveS(s);
+  setTimeout(()=>{const r=$('row-'+id);if(r)r.scrollIntoView({block:'nearest'})},0)});
+function openFix(sid){const box=$('ar-'+sid);if(!box||box.querySelector('.fixbox'))return;const div=document.createElement('div');div.className='fixbox';
+  div.innerHTML=`<input data-fixin="${sid}" placeholder="고칠 내용 (예: 미적분1 대신 기하 추천)" aria-label="수정 요청 내용"><button class="btn x" type="button" data-fixsend="${sid}">수정 요청 보내기</button>`;box.appendChild(div);div.querySelector('input').focus()}
+async function review(ids,state,note){const list=[].concat(ids);
+  try{const d=await api('wrReview',CODE,list,state,note.slice(0,300));if(d.error){toast('저장하지 못했어요: '+errText(d));return}
+    for(const id of list){const s=rows.find(x=>x.id===id);if(s)s.rev={state,note,at:d.at}}render();
+    toast(list.length>1?list.length+'명 확인했어요':state==='ok'?'확인했어요':'수정 요청을 남겼어요')}catch(_){toast('저장하지 못했어요')}}
+async function copyCSV(){const L=[['선생님','학생','학년','학교','1순위','2순위','3순위','4순위','5순위','6순위','특강 코드','메모'].join('\t')];
+  for(const s of rows){if(stOf(s)[0]!=='확인 완료')continue;
+    const nm=i=>BY[s.courses[i]]?BY[s.courses[i]].s+' '+BY[s.courses[i]].d:'';L.push([s.teacher,s.n,s.g,s.sc||'',nm(0),nm(1),nm(2),nm(3),nm(4),nm(5),s.courses.join(','),(s.memo||'').replace(/\s+/g,' ')].join('\t'))}
+  try{await navigator.clipboard.writeText(L.join('\n'));toast((L.length-1)+'명 복사했어요')}catch(_){toast('복사하지 못했어요')}}
+window.addEventListener('beforeunload',e=>{if(Object.keys(timers).length){e.preventDefault();e.returnValue=''}});
+(()=>{let saved='';try{saved=sessionStorage.getItem('wc')||''}catch(_){}
+  if(saved)enter(saved);else{ready=true;render()}})();
+}</script>
+</body></html>
