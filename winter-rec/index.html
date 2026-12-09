@@ -160,7 +160,7 @@ function saveS(s){s.at=Date.now();render();clearTimeout(timers[s.id]);
       s.at=d.at;render();toast('저장했어요')}catch(_){toast('저장하지 못했어요. 인터넷 연결을 확인해 주세요.')}},600)}
 function upd(id,f){const s=rows.find(x=>x.id===id);if(!s)return;f(s);saveS(s)}
 /* ---------- 로그인 ---------- */
-function loginView(){return `<form class="pickme" id="lf"><h2>선생님 코드로 들어오기</h2><p>원장님께 받은 개인 코드를 넣어 주세요. 「고입 지망 현황」과 같은 코드예요. 선생님은 자기가 적은 학생만 볼 수 있어요.</p>
+function loginView(){return `<form class="pickme" id="lf"><h2>선생님 코드로 들어오기</h2><p>원장님께 받은 개인 코드를 넣어 주세요. 「고입 지망 현황」과 같은 코드예요.</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="lc" type="password" autocomplete="off" inputmode="text" placeholder="접속 코드" aria-label="접속 코드" style="flex:1 1 200px;width:auto"><button class="btn" type="submit" ${busy?'disabled':''}>${busy?'확인 중…':'들어가기'}</button></div>
 ${err?`<p class="mm s-fix" role="alert">${esc(err)}</p>`:''}${DEMO?'<p class="mm">미리보기: 원장 0000 · 김종원 1111 · 박지은 2222</p>':''}</form>`}
 /* ---------- 선생님 화면 ---------- */
