@@ -110,7 +110,7 @@ const C=[
 ['g3-1','g3','확률과 통계 개념반','수금','20:00~23:00','박준서'],['g3-5','g3','확률과 통계 개념반','화목','16:30~19:30','이기정'],['g3-2','g3','미적분2 개념반','화목','16:30~19:30','박지은'],['g3-3','g3','고3 정시반','화일','13:00~16:00','황명연 원장'],['g3-4','g3','고3 최저등급 대비반','일','16:00~19:00','황명연 원장'],
 ['m-1','m','중2-1 응용강화반','월수금','13:00~15:00','이세라'],['m-2','m','중2-1 응용강화반','화목','12:30~15:00','이세라'],['m-3','m','중2-2 개념반','월수금','14:30~16:30','최현정'],['m-4','m','중2-2 개념반','화목','12:30~15:00','최현정'],['m-5','m','중3-1 응용강화반','월수금','13:00~15:00','김성하'],['m-6','m','중3-1 응용강화반','화목','12:30~15:00','김성하'],['m-7','m','중3-2 개념반','월수금','13:00~15:00','김가현'],['m-8','m','중3-2 개념반','월수금','13:00~15:00','박리라'],['m-9','m','중3-2 개념반','화목','12:30~15:00','김가현'],
 ['mihol-1','sch','미추홀외고 18기 공통수학1','토일','10:00~13:00','호두리'],['posco-1','sch','포스코고 13기 공통수학1','수토','수 17:00~20:00 · 토 19:00~22:00','황명연 원장'],['posco-2','sch','포스코고 13기 공통수학2','화목','20:00~23:00','박지은'],['posco-3','sch','포스코고 12기 대수','수토','20:00~23:00','황명연 원장'],['posco-4','sch','포스코고 12기 미적분1','월금','20:00~23:00','황명연 원장'],['incheon-1','sch','인천외고 27학번 공통수학1','토일','14:00~17:00','박준서'],['incheon-2','sch','인천외고 26학번 대수','토일','17:00~20:00','박준서'],['intl-1','sch','인천국제고 20기 공통수학1','토일','14:00~17:00','박준서'],['intl-2','sch','인천국제고 19기 대수','토일','17:00~20:00','박준서'],
-['haru','etc','최고의 하루 · 관리형 스터디라운지 (오전 집중 관리)','월~금','08:30~12:40','']
+['haru','etc','최고의 하루 · 관리형 스터디라운지','월~금','08:30~12:40','']
 ].map(r=>({id:r[0],k:r[1],s:r[2],d:r[3],t:r[4],who:r[5]}));
 const BY=Object.fromEntries(C.map(c=>[c.id,c]));
 const PT=[['m','중등'],['g1','고1'],['g2','고2'],['g3','고3'],['sch','학교별 전용반'],['etc','최고의 하루 · 관리형 스터디라운지']];
@@ -147,6 +147,7 @@ const tname=n=>!n?'':/(선생님|원장님|님)$/.test(n)?n:n+' 선생님';
 let CODE='',ME=null,ready=false,err='',busy=false;
 let rows=[],teachers=[];                 // 선생님: 내 학생 / 원장: 전체
 let open=null,ptab={},pq={},q='',adT='';
+const grp=new Set();               // 같이 고르기로 묶은 학생 id
 const timers={};
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)}
 const isAdmin=()=>ME&&ME.role==='owner';
@@ -182,8 +183,20 @@ ${kw?'':`<div class="ptabs" style="margin-bottom:10px">${PT.map(([k,n])=>`<butto
 <div class="opts">${list.length?list.map(c=>{const i=sel.indexOf(c.id),on=i>=0;return `<button type="button" class="opt" data-tg="${c.id}" data-sid="${s.id}" aria-pressed="${on}" ${!on&&full?'disabled':''}><i>${on?i+1:''}</i><b>${esc(c.s)}${hyT(c.id)}</b><span>${esc(c.d)} ${esc(c.t)}${c.who?' · '+esc(c.who):''}</span></button>`}).join(''):'<p class="empty">맞는 강의가 없어요.</p>'}</div>
 ${full?`<p class="mm">${MAX}개를 모두 골랐어요. 바꾸려면 고른 강의를 한 번 더 눌러 빼 주세요.</p>`:''}
 <div class="prow"><button type="button" class="btn" data-close="1">다 골랐어요</button></div></div>`}
+/* 여러 학생에게 같은 특강 한 번에: 모두 가진 강의는 다시 누르면 모두에게서 빠짐 */
+function grpList(){return rows.filter(s=>grp.has(s.id))}
+function grpPicker(){const G=grpList();if(!G.length)return '';
+  const pt=ptab.grp||defTab(G[0].g),kw=(pq.grp||'').trim();
+  const list=C.filter(c=>kw?(c.s+c.d+c.who+hy(c.id)).replace(/\s/g,'').includes(kw.replace(/\s/g,'')):c.k===pt);
+  const cnt=id=>G.filter(s=>(s.courses||[]).includes(id)).length;
+  return `<div class="pick" id="grpbox" style="margin-top:14px;border-color:var(--c1);background:var(--c1s)"><div class="ptop"><b style="font-size:16px">${G.length}명에게 같은 특강 한 번에 넣기</b><span class="cnt">${G.map(s=>esc(s.n)).join(' · ')}</span></div>
+<div class="ptop"><input data-pq="grp" placeholder="강의 찾기 (예: 기하, 포스코, 미적분1)" value="${esc(kw)}" aria-label="강의 찾기"></div>
+${kw?'':`<div class="ptabs" style="margin-bottom:10px">${PT.map(([k,n])=>`<button type="button" data-pt="${k}" data-sid="grp" aria-pressed="${pt===k}">${n}</button>`).join('')}</div>`}
+<div class="opts">${list.length?list.map(c=>{const k=cnt(c.id),all=k===G.length;return `<button type="button" class="opt" data-tgg="${c.id}" aria-pressed="${all}"><i>${all?'✓':k?k:''}</i><b>${esc(c.s)}${hyT(c.id)}</b><span>${esc(c.d)} ${esc(c.t)}${c.who?' · '+esc(c.who):''}${k&&!all?` · ${k}명 넣음`:''}</span></button>`}).join(''):'<p class="empty">맞는 강의가 없어요.</p>'}</div>
+<p class="mm">누르면 ${G.length}명 모두에게 다음 순위로 들어가요. 한 번 더 누르면 모두에게서 빠져요. 학생마다 최대 ${MAX}개.</p>
+<div class="prow" style="gap:8px"><button type="button" class="btn g" data-grpclear="1">묶음 풀기</button><button type="button" class="btn" data-grpclear="1">다 골랐어요</button></div></div>`}
 function rowMe(s){const [st,sc]=stOf(s),v=s.rev;
-  return `<div class="st" id="row-${s.id}"><div class="nm"><b>${esc(s.n)}</b><span class="tag">${esc(s.g)}</span>${s.sc?`<small>${esc(s.sc)}</small>`:''}</div>
+  return `<div class="st" id="row-${s.id}"><div class="nm"><b>${esc(s.n)}</b><span class="tag">${esc(s.g)}</span>${s.sc?`<small>${esc(s.sc)}</small>`:''}<label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);margin-top:4px;cursor:pointer"><input type="checkbox" data-grp="${s.id}" ${grp.has(s.id)?'checked':''} style="width:20px;min-height:20px;height:20px;margin:0"> 같이 고르기</label></div>
 <div class="slots">${slots(s)}</div>
 <div class="state ${sc}"><b>${st}</b><button type="button" class="del" data-del="${s.id}">${open==='del-'+s.id?'정말 지울까요? 한 번 더 누르기':'학생 지우기'}</button></div>
 ${st==='수정 요청'&&v&&v.note?`<div class="fixnote"><b>원장님:</b> ${esc(v.note)}</div>`:''}
@@ -192,10 +205,10 @@ ${open===s.id?picker(s):''}</div>`}
 function meView(){
   const L=rows.filter(s=>!q||s.n.includes(q)),fix=rows.filter(s=>stOf(s)[0]==='수정 요청').length;
   return `${fix?`<div class="note warn"><b>원장님 수정 요청 ${fix}건</b>이 있어요. 빨간 표시가 있는 학생을 확인해 주세요.</div>`:''}
-<form class="add" id="addf"><div><label for="a-n">학생 이름</label><input id="a-n" autocomplete="off" placeholder="예: 김하늘"></div>
+<form class="add" id="addf"><div><label for="a-n">학생 이름 (여러 명은 쉼표나 띄어쓰기로)</label><input id="a-n" autocomplete="off" placeholder="예: 김하늘, 이바다, 박솔"></div>
 <div><label for="a-g">2027년 학년</label><select id="a-g"><option value="">선택</option>${GR.map(g=>`<option>${g}</option>`).join('')}</select></div>
 <div class="sc"><label for="a-s">학교 (선택)</label><input id="a-s" autocomplete="off" placeholder="예: 신송고"></div><button class="btn" type="submit">학생 추가</button></form>
-<div class="tools"><h2>내 학생 ${rows.length}명</h2>${rows.length>6?`<input id="f-q" placeholder="이름 찾기" value="${esc(q)}" aria-label="학생 이름 찾기">`:''}</div>
+${grpPicker()}<div class="tools"><h2>내 학생 ${rows.length}명</h2>${rows.length>1&&!grp.size?'<span class="mm" style="margin:0">같은 특강을 여러 명에게 넣으려면 학생마다 「같이 고르기」를 체크하세요.</span>':''}${rows.length>6?`<input id="f-q" placeholder="이름 찾기" value="${esc(q)}" aria-label="학생 이름 찾기">`:''}</div>
 <div class="list">${L.length?L.map(rowMe).join(''):'<p class="empty">위에 학생 이름과 학년을 적고 <b>학생 추가</b>를 눌러 주세요.</p>'}</div>`}
 /* ---------- 원장 화면 ---------- */
 function byT(){const m={};for(const r of rows)(m[r.teacher]=m[r.teacher]||[]).push(r);return m}
@@ -238,8 +251,14 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   else if(d.open){open=open===d.open?null:d.open;render()}
   else if(d.close){open=null;render()}
   else if(d.pt){ptab[d.sid]=d.pt;render()}
+  else if(d.tgg){const G=grpList(),id=d.tgg,all=G.every(s=>(s.courses||[]).includes(id));let skip=0;
+    for(const s of G){const c=s.courses||[];const i=c.indexOf(id);
+      if(all){c.splice(i,1)}else if(i<0){if(c.length>=MAX){skip++;continue}c.push(id)}else continue;
+      s.courses=c;saveS(s)}
+    if(skip)toast(skip+'명은 이미 '+MAX+'개라 넣지 않았어요');else render()}
+  else if(d.grpclear){grp.clear();render()}
   else if(d.tg||d.rm){upd(d.sid,s=>{const c=s.courses||[],i=c.indexOf(d.tg||d.rm);if(i>=0)c.splice(i,1);else if(c.length<MAX)c.push(d.tg);s.courses=c})}
-  else if(d.del){if(open==='del-'+d.del){const id=d.del;clearTimeout(timers[id]);delete timers[id];const keep=rows;rows=rows.filter(s=>s.id!==id);open=null;render();
+  else if(d.del){if(open==='del-'+d.del){const id=d.del;clearTimeout(timers[id]);delete timers[id];const keep=rows;rows=rows.filter(s=>s.id!==id);grp.delete(id);open=null;render();
       try{const r=await api('wrDelete',CODE,id);if(r.error){rows=keep;render();toast('지우지 못했어요')}else toast('지웠어요')}catch(_){rows=keep;render();toast('지우지 못했어요')}}
     else{open='del-'+d.del;render()}}
   else if(d.adt){adT=adT===d.adt?'':d.adt;render()}
@@ -249,17 +268,22 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   else if(d.okall){const L=rows.filter(s=>s.teacher===adT&&stOf(s)[0]==='확인 대기');if(!L.length){toast('확인 대기가 없어요');return}await review(L.map(s=>s.id),'ok','')}
   else if(b.id==='csv')copyCSV();
 });
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset.memo){const v=t.value.slice(0,300);upd(t.dataset.memo,s=>{s.memo=v})}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.grp){t.checked?grp.add(t.dataset.grp):grp.delete(t.dataset.grp);if(t.checked)open=null;render();return}if(t.dataset.memo){const v=t.value.slice(0,300);upd(t.dataset.memo,s=>{s.memo=v})}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='f-q'){q=t.value.trim();render()}else if(t.dataset.pq){pq[t.dataset.pq]=t.value;render()}});
 document.addEventListener('submit',e=>{e.preventDefault();
   if(e.target.id==='lf'){const c=$('lc').value.trim();if(c&&!busy)enter(c);return}
   if(e.target.id!=='addf')return;
-  const n=$('a-n').value.replace(/\s/g,''),g=$('a-g').value,sc=$('a-s').value.trim();
-  if(!n||!g){toast('학생 이름과 학년을 넣어 주세요');return}
-  if(rows.some(s=>s.n===n&&(s.sc||'')===sc)){toast('이미 적은 학생이에요');return}
-  const id='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  const s={id,teacher:ME.name,n,g,sc,courses:[],memo:'',at:Date.now(),rev:null};rows.unshift(s);open=id;saveS(s);
-  setTimeout(()=>{const r=$('row-'+id);if(r)r.scrollIntoView({block:'nearest'})},0)});
+  const names=[...new Set($('a-n').value.split(/[\s,，·/、]+/).map(x=>x.trim()).filter(Boolean))],g=$('a-g').value,sc=$('a-s').value.trim();
+  if(!names.length||!g){toast('학생 이름과 학년을 넣어 주세요');return}
+  const dup=names.filter(n=>rows.some(s=>s.n===n&&(s.sc||'')===sc)),add=names.filter(n=>!dup.includes(n));
+  if(!add.length){toast('이미 적은 학생이에요');return}
+  const made=add.map((n,i)=>{const id='s'+Date.now().toString(36)+i.toString(36)+Math.random().toString(36).slice(2,6);
+    return {id,teacher:ME.name,n,g,sc,courses:[],memo:'',at:Date.now(),rev:null}});
+  rows.unshift(...made);
+  if(made.length>1){grp.clear();made.forEach(s=>grp.add(s.id));open=null}else open=made[0].id;
+  made.forEach(saveS);
+  if(dup.length)toast('이미 있는 학생은 빼고 넣었어요: '+dup.join(', '));
+  setTimeout(()=>{const r=made.length>1?$('grpbox'):$('row-'+made[0].id);if(r)r.scrollIntoView({block:'nearest'})},0)});
 function openFix(sid){const box=$('ar-'+sid);if(!box||box.querySelector('.fixbox'))return;const div=document.createElement('div');div.className='fixbox';
   div.innerHTML=`<input data-fixin="${sid}" placeholder="고칠 내용 (예: 미적분1 대신 기하 추천)" aria-label="수정 요청 내용"><button class="btn x" type="button" data-fixsend="${sid}">수정 요청 보내기</button>`;box.appendChild(div);div.querySelector('input').focus()}
 async function review(ids,state,note){const list=[].concat(ids);
