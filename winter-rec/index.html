@@ -184,15 +184,15 @@ ${err?`<p class="mm s-fix" role="alert">${esc(err)}</p>`:''}${DEMO?'<p class="mm
 function headMe(){
   const L=rows,n=L.length,d=L.filter(doneS).length,k=L.filter(s=>stOf(s)[0]==='확인 완료').length;
   return `<div class="me">${esc(tname(ME.name))}<small><button type="button" data-out="1" style="border:0;background:none;color:#a9bfff;padding:0;text-decoration:underline;font-size:13px">나가기</button></small></div><div class="stat"><b>${d} / ${n}</b><span>특강 고른 학생</span></div><div class="stat"><b>${k}</b><span>원장님 확인</span></div><div class="meter" role="img" aria-label="진행 ${n?Math.round(d/n*100):0}%"><i class="k" style="width:${n?k/n*100:0}%"></i><i style="width:${n?(d-k)/n*100:0}%"></i></div>`}
-function slots(s){const a=(s.courses||[]).map((id,i)=>BY[id]?`<span class="chip"><em>${i+1}</em>${esc(BY[id].s)} · ${esc(BY[id].d)}${hyT(id)}<button type="button" data-rm="${id}" data-sid="${s.id}" aria-label="${esc(BY[id].s)} 빼기">×</button></span>`:'');
-  const n=a.length;if(n<MAX)a.push(`<button type="button" class="slot go" data-open="${s.id}" aria-expanded="${open===s.id}">+ ${n+1}순위 특강 고르기</button><span class="slot" style="border:0;padding:0 4px">${n} / ${MAX}</span>`);
+function slots(s){const a=(s.courses||[]).map((id,i)=>BY[id]?`<span class="chip" style="padding-left:14px">${esc(BY[id].s)} · ${esc(BY[id].d)}${hyT(id)}<button type="button" data-rm="${id}" data-sid="${s.id}" aria-label="${esc(BY[id].s)} 빼기">×</button></span>`:'');
+  const n=a.length;if(n<MAX)a.push(`<button type="button" class="slot go" data-open="${s.id}" aria-expanded="${open===s.id}">+ 특강 고르기</button><span class="slot" style="border:0;padding:0 4px">${n} / ${MAX}</span>`);
   else a.push(`<button type="button" class="slot go" data-open="${s.id}" aria-expanded="${open===s.id}">바꾸기</button>`);
   return a.join('')}
 function picker(s){const sel=s.courses||[],pt=ptab[s.id]||defTab(s.g),kw=(pq[s.id]||'').trim(),full=sel.length>=MAX;
   const list=C.filter(c=>kw?(c.s+c.d+c.who+hy(c.id)).replace(/\s/g,'').includes(kw.replace(/\s/g,'')):c.k===pt);
   return `<div class="pick"><div class="ptop"><input data-pq="${s.id}" placeholder="강의 찾기 (예: 기하, 포스코, 미적분1)" value="${esc(kw)}" aria-label="강의 찾기"><span class="cnt">${sel.length} / ${MAX}개 골랐어요</span></div>
 ${kw?'':`<div class="ptabs" style="margin-bottom:10px">${PT.map(([k,n])=>`<button type="button" data-pt="${k}" data-sid="${s.id}" aria-pressed="${pt===k}">${n}</button>`).join('')}</div>`}
-<div class="opts">${list.length?list.map(c=>{const i=sel.indexOf(c.id),on=i>=0;return `<button type="button" class="opt" data-tg="${c.id}" data-sid="${s.id}" aria-pressed="${on}" ${!on&&full?'disabled':''}><i>${on?i+1:''}</i><b>${esc(c.s)}${hyT(c.id)}</b><span>${esc(c.d)} ${esc(c.t)}${c.who?' · '+esc(c.who):''}</span></button>`}).join(''):'<p class="empty">맞는 강의가 없어요.</p>'}</div>
+<div class="opts">${list.length?list.map(c=>{const i=sel.indexOf(c.id),on=i>=0;return `<button type="button" class="opt" data-tg="${c.id}" data-sid="${s.id}" aria-pressed="${on}" ${!on&&full?'disabled':''}><i>${on?'✓':''}</i><b>${esc(c.s)}${hyT(c.id)}</b><span>${esc(c.d)} ${esc(c.t)}${c.who?' · '+esc(c.who):''}</span></button>`}).join(''):'<p class="empty">맞는 강의가 없어요.</p>'}</div>
 ${full?`<p class="mm">${MAX}개를 모두 골랐어요. 바꾸려면 고른 강의를 한 번 더 눌러 빼 주세요.</p>`:''}
 <div class="prow"><button type="button" class="btn" data-close="1">다 골랐어요</button></div></div>`}
 /* 여러 학생에게 같은 특강 한 번에: 모두 가진 강의는 다시 누르면 모두에게서 빠짐 */
@@ -205,7 +205,7 @@ function grpPicker(){const G=grpList();if(!G.length)return '';
 <div class="ptop"><input data-pq="grp" placeholder="강의 찾기 (예: 기하, 포스코, 미적분1)" value="${esc(kw)}" aria-label="강의 찾기"></div>
 ${kw?'':`<div class="ptabs" style="margin-bottom:10px">${PT.map(([k,n])=>`<button type="button" data-pt="${k}" data-sid="grp" aria-pressed="${pt===k}">${n}</button>`).join('')}</div>`}
 <div class="opts">${list.length?list.map(c=>{const k=cnt(c.id),all=k===G.length;return `<button type="button" class="opt" data-tgg="${c.id}" aria-pressed="${all}"><i>${all?'✓':k?k:''}</i><b>${esc(c.s)}${hyT(c.id)}</b><span>${esc(c.d)} ${esc(c.t)}${c.who?' · '+esc(c.who):''}${k&&!all?` · ${k}명 넣음`:''}</span></button>`}).join(''):'<p class="empty">맞는 강의가 없어요.</p>'}</div>
-<p class="mm">누르면 ${G.length}명 모두에게 다음 순위로 들어가요. 한 번 더 누르면 모두에게서 빠져요. 학생마다 최대 ${MAX}개.</p>
+<p class="mm">누르면 ${G.length}명 모두에게 들어가요. 한 번 더 누르면 모두에게서 빠져요. 학생마다 최대 ${MAX}개.</p>
 <div class="prow" style="gap:8px"><button type="button" class="btn g" data-grpclear="1">묶음 풀기</button><button type="button" class="btn" data-grpclear="1">다 골랐어요</button></div></div>`}
 function rowMe(s){const [st,sc]=stOf(s),v=s.rev;
   return `<div class="st" id="row-${s.id}"><div class="nm"><b>${esc(s.n)}</b><span class="tag">${esc(s.g)}</span>${s.sc?`<small>${esc(s.sc)}</small>`:''}<label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);margin-top:4px;cursor:pointer"><input type="checkbox" data-grp="${s.id}" ${grp.has(s.id)?'checked':''} style="width:20px;min-height:20px;height:20px;margin:0"> 같이 고르기</label></div>
@@ -233,8 +233,8 @@ function courseView(){
   const card=c=>{const L=has(c),byt={};L.forEach(s=>(byt[s.teacher]=byt[s.teacher]||[]).push(s));
     const ts=Object.keys(byt).sort((a,b)=>order(a)-order(b));
     return `<div class="cc"><div class="ch"><div><b>${esc(c.s)}</b>${hyT(c.id)}<small>${esc(c.d)} ${esc(c.t)}${c.who?' · '+esc(c.who):''}</small></div><span class="cn">${L.length}명</span></div>
-${ts.map(t=>`<div class="ct"><span class="tn">${esc(tname(t))} <i>${byt[t].length}</i></span><span class="nms">${byt[t].map(s=>{const [st,sc]=stOf(s);return `<span class="nmc ${sc}" title="${esc(st)}">${esc(s.n)}<small>${esc(s.g)}${s.sc?' '+esc(s.sc):''} · ${s.courses.indexOf(c.id)+1}순위</small></span>`}).join('')}</span></div>`).join('')}</div>`};
-  return `<p class="mm" style="margin:0 0 10px">이름 색: <span class="s-wait">확인 대기</span> · <span class="s-ok">확인 완료</span> · <span class="s-fix">수정 요청</span>. 순위는 그 학생 추천 안에서의 순위예요.</p>
+${ts.map(t=>`<div class="ct"><span class="tn">${esc(tname(t))} <i>${byt[t].length}</i></span><span class="nms">${byt[t].map(s=>{const [st,sc]=stOf(s);return `<span class="nmc ${sc}" title="${esc(st)}">${esc(s.n)}<small>${esc(s.g)}${s.sc?' '+esc(s.sc):''}</small></span>`}).join('')}</span></div>`).join('')}</div>`};
+  return `<p class="mm" style="margin:0 0 10px">이름 색: <span class="s-wait">확인 대기</span> · <span class="s-ok">확인 완료</span> · <span class="s-fix">수정 요청</span>.</p>
 ${PT.map(([k,n])=>{const cs=used.filter(c=>c.k===k);return cs.length?`<h3 class="cg">${esc(n)}</h3><div class="ccs">${cs.map(card).join('')}</div>`:''}).join('')}
 ${unused.length?`<p class="mm" style="margin-top:16px">아직 추천받은 학생이 없는 강의 ${unused.length}개: ${unused.map(c=>esc(c.s+' '+c.d)).join(', ')}</p>`:''}`}
 function adView(){
@@ -248,7 +248,7 @@ function adView(){
     det=`<div class="tools"><h2>${esc(tname(adT))} 작성분 ${L.length}명</h2><button class="btn ok" type="button" data-okall="1">확인 대기 모두 확인</button></div>
 <div class="list">${L.length?L.map(s=>{const [st,sc]=stOf(s),v=s.rev;
   return `<div class="arow" id="ar-${s.id}"><div class="nm"><b>${esc(s.n)}</b><span class="tag">${esc(s.g)}</span>${s.sc?`<small>${esc(s.sc)}</small>`:''}</div>
-<div class="rc"><div class="slots">${s.courses.map((id,i)=>BY[id]?`<span class="chip" style="padding-right:12px"><em>${i+1}</em>${esc(BY[id].s)} · ${esc(BY[id].d)} ${esc(BY[id].t)}${hyT(id)}</span>`:'').join('')}</div>${s.memo?`<div class="mm">메모: ${esc(s.memo)}</div>`:''}${st==='수정 요청'&&v&&v.note?`<div class="mm s-fix">요청: ${esc(v.note)}</div>`:''}</div>
+<div class="rc"><div class="slots">${s.courses.map((id,i)=>BY[id]?`<span class="chip" style="padding:3px 12px 3px 14px">${esc(BY[id].s)} · ${esc(BY[id].d)} ${esc(BY[id].t)}${hyT(id)}</span>`:'').join('')}</div>${s.memo?`<div class="mm">메모: ${esc(s.memo)}</div>`:''}${st==='수정 요청'&&v&&v.note?`<div class="mm s-fix">요청: ${esc(v.note)}</div>`:''}</div>
 <div class="acts"><span class="state ${sc}"><b>${st}</b></span><button class="btn ok" type="button" data-ok="${s.id}">확인</button><button class="btn x" type="button" data-fix="${s.id}">수정 요청</button></div></div>`}).join(''):'<p class="empty">아직 특강을 고른 학생이 없어요.</p>'}</div>`}
   return `<div class="note"><b>원장 확인</b> · 선생님은 각자 자기 학생만 볼 수 있고, 이 화면은 원장 코드로만 보입니다. 선생님 이름을 누르면 작성 내용이 나옵니다. <b>확인</b>한 학생만 학부모용 추천 검색에 넣습니다. <button type="button" class="btn g" data-reload="1" style="min-height:34px;margin-left:6px">새로 불러오기</button></div>
 <div class="ptabs" style="margin:0 0 14px">${[['c','강의별 추천 학생'],['t','선생님별 확인']].map(([k,n])=>`<button type="button" data-adm="${k}" aria-pressed="${adMode===k}" style="min-height:44px;font-size:15px;padding:4px 18px">${n}</button>`).join('')}</div>
@@ -321,7 +321,7 @@ async function review(ids,state,note){const list=[].concat(ids);
   try{const d=await api('wrReview',CODE,list,state,note.slice(0,300));if(d.error){toast('저장하지 못했어요: '+errText(d));return}
     for(const id of list){const s=rows.find(x=>x.id===id);if(s)s.rev={state,note,at:d.at}}render();
     toast(list.length>1?list.length+'명 확인했어요':state==='ok'?'확인했어요':'수정 요청을 남겼어요')}catch(_){toast('저장하지 못했어요')}}
-async function copyCSV(){const L=[['선생님','학생','학년','학교','1순위','2순위','3순위','4순위','5순위','6순위','특강 코드','메모'].join('\t')];
+async function copyCSV(){const L=[['선생님','학생','학년','학교','특강1','특강2','특강3','특강4','특강5','특강6','특강 코드','메모'].join('\t')];
   for(const s of rows){if(stOf(s)[0]!=='확인 완료')continue;
     const nm=i=>BY[s.courses[i]]?BY[s.courses[i]].s+' '+BY[s.courses[i]].d+hy(s.courses[i]):'';L.push([s.teacher,s.n,s.g,s.sc||'',nm(0),nm(1),nm(2),nm(3),nm(4),nm(5),s.courses.join(','),(s.memo||'').replace(/\s+/g,' ')].join('\t'))}
   try{await navigator.clipboard.writeText(L.join('\n'));toast((L.length-1)+'명 복사했어요')}catch(_){toast('복사하지 못했어요')}}
