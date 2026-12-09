@@ -227,6 +227,10 @@ function adView(){
 <div class="acts"><span class="state ${sc}"><b>${st}</b></span><button class="btn ok" type="button" data-ok="${s.id}">확인</button><button class="btn x" type="button" data-fix="${s.id}">수정 요청</button></div></div>`}).join(''):'<p class="empty">아직 특강을 고른 학생이 없어요.</p>'}</div>`}
   return `<div class="note"><b>원장 확인</b> · 선생님은 각자 자기 학생만 볼 수 있고, 이 화면은 원장 코드로만 보입니다. 선생님 이름을 누르면 작성 내용이 나옵니다. <b>확인</b>한 학생만 학부모용 추천 검색에 넣습니다. <button type="button" class="btn g" data-reload="1" style="min-height:34px;margin-left:6px">새로 불러오기</button></div>
 <div class="scroll"><table class="sum"><thead><tr><th>선생님</th><th>학생</th><th>특강 고름</th><th>확인 대기</th><th>확인 완료</th><th>수정 요청</th></tr></thead><tbody>${rowsH||'<tr><td colspan="6" class="empty">아직 작성한 선생님이 없어요.</td></tr>'}</tbody></table></div>
+${(()=>{const reg=teachers.map(t=>t.replace(/\s/g,'')),no=TEACHERS.filter(t=>!reg.includes(t)),extra=teachers.filter(t=>!TEACHERS.includes(t.replace(/\s/g,'')));
+  return `<div class="note${no.length?' warn':''}" style="margin-top:14px"><b>코드 등록 확인</b> · 시트 「선생님」 탭에 코드가 있는 선생님 ${teachers.length}명.
+  ${no.length?`<br><b>코드가 없어 들어올 수 없는 선생님 ${no.length}명:</b> ${no.map(t=>esc(tname(t))).join(', ')} — 「선생님」 탭에 이름(성 포함)과 코드를 한 줄씩 넣어 주세요.`:'<br>14명 모두 코드가 있어요.'}
+  ${extra.length?`<br>14명 명단에 없는 이름: ${extra.map(t=>esc(t)).join(', ')} (성이 빠졌거나 다른 선생님이면 탭에서 확인)`:''}</div>`})()}
 ${missing.length?`<p class="mm">아직 작성하지 않은 선생님: ${missing.map(t=>esc(tname(t))).join(', ')}</p>`:''}
 ${det}<div class="tools"><button class="btn g" type="button" id="csv">확인 완료 목록 복사 (엑셀 붙여넣기용)</button></div>`}
 function render(){
