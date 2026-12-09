@@ -151,8 +151,8 @@ function api(fn,...args){
   if(DEMO)return new Promise((res,rej)=>setTimeout(()=>{try{res(JSON.parse(JSON.stringify(MOCK[fn](...args))))}catch(e){rej(e)}},150));
   return fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args})}).then(r=>r.json());
 }
-/* 하이퍼관 수업 (2027겨울 선생님별 시간표의 강의실 '하이퍼관 n번' 기준, 2026-12-09) */
-const HY=new Set(['g1-1','g1-2','g1-3','g1-8','g2-1','g2-2','g2-3','g2-4','g2-8','g2-9','g2-10','g2-11','g2-12','g2-13','g2-14','g3-1','g3-3','g3-4','posco-1','posco-3','posco-4','mihol-1','incheon-1','incheon-2','intl-1','intl-2']);
+/* 하이퍼관 수업 (2027겨울 선생님별 시간표의 강의실 '하이퍼관 n번' 기준 + 박지은 공통수학2 3개 원장님 지정, 2026-12-09) */
+const HY=new Set(['g1-1','g1-2','g1-3','g1-6','g1-8','g1-9','posco-2','g2-1','g2-2','g2-3','g2-4','g2-8','g2-9','g2-10','g2-11','g2-12','g2-13','g2-14','g3-1','g3-3','g3-4','posco-1','posco-3','posco-4','mihol-1','incheon-1','incheon-2','intl-1','intl-2']);
 const hy=id=>HY.has(id)?' · 하이퍼관':'';
 const hyT=id=>HY.has(id)?'<span class="tag" style="margin-left:4px;vertical-align:1px">하이퍼관</span>':'';
 const tname=n=>!n?'':/(선생님|원장님|님)$/.test(n)?n:n+' 선생님';
