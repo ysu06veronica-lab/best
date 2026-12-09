@@ -87,6 +87,18 @@ select,input{min-height:46px;padding:10px 12px;border-radius:12px;border:1px sol
 .fixbox{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}.fixbox input{flex:1 1 260px;width:auto}
 .empty{padding:22px;text-align:center;color:var(--mut)}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--deep);color:#fff;border-radius:12px;padding:10px 18px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+.cg{font-size:17px;font-weight:900;margin:18px 0 8px}
+.ccs{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
+.cc{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:12px 14px}
+.ch{display:flex;justify-content:space-between;gap:10px;align-items:start;border-bottom:1px solid var(--ln);padding-bottom:8px;margin-bottom:6px}
+.ch b{font-size:16px}.ch small{display:block;font-size:13px;color:var(--mut)}
+.cn{font-size:20px;font-weight:900;color:var(--c1);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ct{display:grid;grid-template-columns:minmax(0,96px) minmax(0,1fr);gap:8px;padding:6px 0;border-top:1px dashed var(--ln)}
+.ct:nth-of-type(2){border-top:0}
+.tn{font-size:13px;font-weight:700;color:var(--mut)}.tn i{font-style:normal;color:var(--c1)}
+.nms{display:flex;flex-wrap:wrap;gap:4px 10px}
+.nmc{font-weight:700;font-size:15px;color:var(--c1)}.nmc small{font-weight:500;font-size:12px;color:var(--mut);margin-left:3px}
+.nmc.s-ok{color:var(--ok)}.nmc.s-fix{color:var(--ac)}
 @media(max-width:760px){.add{grid-template-columns:minmax(0,1fr) minmax(0,110px)}.add .sc,.add .btn{grid-column:1/-1}.st,.arow{grid-template-columns:minmax(0,1fr) auto}.st .slots,.arow .rc{grid-column:1/-1;grid-row:2}.memo,.fixnote{grid-column:1/-1}.acts{grid-column:1/-1;justify-content:flex-start}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
@@ -146,7 +158,7 @@ const hyT=id=>HY.has(id)?'<span class="tag" style="margin-left:4px;vertical-alig
 const tname=n=>!n?'':/(선생님|원장님|님)$/.test(n)?n:n+' 선생님';
 let CODE='',ME=null,ready=false,err='',busy=false;
 let rows=[],teachers=[];                 // 선생님: 내 학생 / 원장: 전체
-let open=null,ptab={},pq={},q='',adT='';
+let open=null,ptab={},pq={},q='',adT='',adMode='c';
 const grp=new Set();               // 같이 고르기로 묶은 학생 id
 const timers={};
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)}
@@ -212,6 +224,19 @@ ${grpPicker()}<div class="tools"><h2>내 학생 ${rows.length}명</h2>${rows.len
 <div class="list">${L.length?L.map(rowMe).join(''):'<p class="empty">위에 학생 이름과 학년을 적고 <b>학생 추가</b>를 눌러 주세요.</p>'}</div>`}
 /* ---------- 원장 화면 ---------- */
 function byT(){const m={};for(const r of rows)(m[r.teacher]=m[r.teacher]||[]).push(r);return m}
+/* 원장: 강의별로 추천받은 학생 — 추천한 선생님별로 묶음 */
+function courseView(){
+  const D=rows.filter(doneS),order=t=>{const i=teachers.indexOf(t);return i<0?999:i};
+  const has=c=>D.filter(s=>s.courses.includes(c.id));
+  const used=C.filter(c=>has(c).length),unused=C.filter(c=>!has(c).length);
+  if(!used.length)return '<p class="empty">아직 추천된 강의가 없어요.</p>';
+  const card=c=>{const L=has(c),byt={};L.forEach(s=>(byt[s.teacher]=byt[s.teacher]||[]).push(s));
+    const ts=Object.keys(byt).sort((a,b)=>order(a)-order(b));
+    return `<div class="cc"><div class="ch"><div><b>${esc(c.s)}</b>${hyT(c.id)}<small>${esc(c.d)} ${esc(c.t)}${c.who?' · '+esc(c.who):''}</small></div><span class="cn">${L.length}명</span></div>
+${ts.map(t=>`<div class="ct"><span class="tn">${esc(tname(t))} <i>${byt[t].length}</i></span><span class="nms">${byt[t].map(s=>{const [st,sc]=stOf(s);return `<span class="nmc ${sc}" title="${esc(st)}">${esc(s.n)}<small>${esc(s.g)}${s.sc?' '+esc(s.sc):''} · ${s.courses.indexOf(c.id)+1}순위</small></span>`}).join('')}</span></div>`).join('')}</div>`};
+  return `<p class="mm" style="margin:0 0 10px">이름 색: <span class="s-wait">확인 대기</span> · <span class="s-ok">확인 완료</span> · <span class="s-fix">수정 요청</span>. 순위는 그 학생 추천 안에서의 순위예요.</p>
+${PT.map(([k,n])=>{const cs=used.filter(c=>c.k===k);return cs.length?`<h3 class="cg">${esc(n)}</h3><div class="ccs">${cs.map(card).join('')}</div>`:''}).join('')}
+${unused.length?`<p class="mm" style="margin-top:16px">아직 추천받은 학생이 없는 강의 ${unused.length}개: ${unused.map(c=>esc(c.s+' '+c.d)).join(', ')}</p>`:''}`}
 function adView(){
   const G=byT(),order=t=>{const i=teachers.indexOf(t);return i<0?999:i};
   const T=Object.keys(G).sort((a,b)=>order(a)-order(b));
@@ -226,13 +251,14 @@ function adView(){
 <div class="rc"><div class="slots">${s.courses.map((id,i)=>BY[id]?`<span class="chip" style="padding-right:12px"><em>${i+1}</em>${esc(BY[id].s)} · ${esc(BY[id].d)} ${esc(BY[id].t)}${hyT(id)}</span>`:'').join('')}</div>${s.memo?`<div class="mm">메모: ${esc(s.memo)}</div>`:''}${st==='수정 요청'&&v&&v.note?`<div class="mm s-fix">요청: ${esc(v.note)}</div>`:''}</div>
 <div class="acts"><span class="state ${sc}"><b>${st}</b></span><button class="btn ok" type="button" data-ok="${s.id}">확인</button><button class="btn x" type="button" data-fix="${s.id}">수정 요청</button></div></div>`}).join(''):'<p class="empty">아직 특강을 고른 학생이 없어요.</p>'}</div>`}
   return `<div class="note"><b>원장 확인</b> · 선생님은 각자 자기 학생만 볼 수 있고, 이 화면은 원장 코드로만 보입니다. 선생님 이름을 누르면 작성 내용이 나옵니다. <b>확인</b>한 학생만 학부모용 추천 검색에 넣습니다. <button type="button" class="btn g" data-reload="1" style="min-height:34px;margin-left:6px">새로 불러오기</button></div>
-<div class="scroll"><table class="sum"><thead><tr><th>선생님</th><th>학생</th><th>특강 고름</th><th>확인 대기</th><th>확인 완료</th><th>수정 요청</th></tr></thead><tbody>${rowsH||'<tr><td colspan="6" class="empty">아직 작성한 선생님이 없어요.</td></tr>'}</tbody></table></div>
+<div class="ptabs" style="margin:0 0 14px">${[['c','강의별 추천 학생'],['t','선생님별 확인']].map(([k,n])=>`<button type="button" data-adm="${k}" aria-pressed="${adMode===k}" style="min-height:44px;font-size:15px;padding:4px 18px">${n}</button>`).join('')}</div>
+${adMode==='c'?courseView():`<div class="scroll"><table class="sum"><thead><tr><th>선생님</th><th>학생</th><th>특강 고름</th><th>확인 대기</th><th>확인 완료</th><th>수정 요청</th></tr></thead><tbody>${rowsH||'<tr><td colspan="6" class="empty">아직 작성한 선생님이 없어요.</td></tr>'}</tbody></table></div>
 ${(()=>{const reg=teachers.map(t=>t.replace(/\s/g,'')),no=TEACHERS.filter(t=>!reg.includes(t)),extra=teachers.filter(t=>!TEACHERS.includes(t.replace(/\s/g,'')));
   return `<div class="note${no.length?' warn':''}" style="margin-top:14px"><b>코드 등록 확인</b> · 시트 「선생님」 탭에 코드가 있는 선생님 ${teachers.length}명.
   ${no.length?`<br><b>코드가 없어 들어올 수 없는 선생님 ${no.length}명:</b> ${no.map(t=>esc(tname(t))).join(', ')} — 「선생님」 탭에 이름(성 포함)과 코드를 한 줄씩 넣어 주세요.`:'<br>14명 모두 코드가 있어요.'}
   ${extra.length?`<br>14명 명단에 없는 이름: ${extra.map(t=>esc(t)).join(', ')} (성이 빠졌거나 다른 선생님이면 탭에서 확인)`:''}</div>`})()}
 ${missing.length?`<p class="mm">아직 작성하지 않은 선생님: ${missing.map(t=>esc(tname(t))).join(', ')}</p>`:''}
-${det}<div class="tools"><button class="btn g" type="button" id="csv">확인 완료 목록 복사 (엑셀 붙여넣기용)</button></div>`}
+${det}`}<div class="tools"><button class="btn g" type="button" id="csv">확인 완료 목록 복사 (엑셀 붙여넣기용)</button></div>`}
 function render(){
   const ae=document.activeElement,fid=ae&&ae.id,fm=ae&&ae.dataset&&(ae.dataset.memo||ae.dataset.pq),fk=ae&&ae.dataset&&(ae.dataset.memo?'memo':ae.dataset.pq?'pq':''),val=ae&&ae.value,pos=ae&&ae.selectionStart;
   $('who').innerHTML=!ME?'':isAdmin()?`<div class="me">원장님 화면<small><button type="button" data-out="1" style="border:0;background:none;color:#a9bfff;padding:0;text-decoration:underline;font-size:13px">나가기</button></small></div>`:headMe();
@@ -265,6 +291,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   else if(d.del){if(open==='del-'+d.del){const id=d.del;clearTimeout(timers[id]);delete timers[id];const keep=rows;rows=rows.filter(s=>s.id!==id);grp.delete(id);open=null;render();
       try{const r=await api('wrDelete',CODE,id);if(r.error){rows=keep;render();toast('지우지 못했어요')}else toast('지웠어요')}catch(_){rows=keep;render();toast('지우지 못했어요')}}
     else{open='del-'+d.del;render()}}
+  else if(d.adm){adMode=d.adm;render()}
   else if(d.adt){adT=adT===d.adt?'':d.adt;render()}
   else if(d.ok){await review(d.ok,'ok','')}
   else if(d.fix){openFix(d.fix)}
