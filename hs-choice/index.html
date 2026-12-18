@@ -161,6 +161,13 @@ td select{padding:5px 6px;font-size:13px;width:auto;max-width:200px}
       </form>
     </section>
     <section>
+      <h2>기록 한꺼번에 넣기 <small>메모장·카톡에 적어 둔 그대로</small></h2>
+      <p class="hint">학생 이름 한 줄, 그 아래 1·2·3지망을 한 줄씩. 학생 사이에 빈 줄은 있어도 없어도 됩니다. '국제고'처럼 줄여 쓰거나 한 글자 틀려도 맞는 학교로 찾아 줍니다. 미리 보기를 확인한 뒤 저장하세요. 같은 이름이 이미 있으면 그 학생 지망을 고칩니다.</p>
+      <textarea id="bulk" rows="9" placeholder="김OO&#10;1. 박문여고&#10;2. 첨단고&#10;3. 인천여고&#10;&#10;이OO&#10;1. 국제고&#10;2. 송도고"></textarea>
+      <div class="acts" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn ghost" type="button" id="b-prev">미리 보기</button><button class="btn" type="button" id="b-save" disabled>모두 저장</button><span class="status" id="b-status"></span></div>
+      <div id="b-out"></div>
+    </section>
+    <section>
       <h2>내가 입력한 학생 <small id="mcount"></small></h2>
       <p class="hint">최종 합격 학교는 카드에서 바로 바꿀 수 있습니다. 지망을 고치려면 '지망 수정'을 누르세요.</p>
       <div id="mine"><div class="empty">불러오는 중…</div></div>
@@ -204,7 +211,7 @@ td select{padding:5px 6px;font-size:13px;width:auto;max-width:200px}
       <p class="hint">엑셀로 받으려면 구글 시트 '2027 고입 지망 현황'의 '지망' 탭에서 파일 → 다운로드를 쓰세요.</p>
     </section>
   </div>
-  <p class="ver">v2026-12-02e</p>
+  <p class="ver">v2026-12-18a</p>
 </div>
 </main>
 
@@ -494,6 +501,57 @@ function renderAll(){
 }
 ['#q','#fs','#fr','#ft'].forEach(function(s){ $(s).addEventListener('input',renderAll); });
 $('#reload').onclick=function(){ refresh(); };
+
+
+/* ── 기록 한꺼번에 넣기 ── */
+var ALIAS={'국제고':'인천국제고','포스코고':'인천포스코고','포스코':'인천포스코고','하늘고':'인천하늘고','미추홀':'미추홀외고','연수여고ib':'연수여고 IB과정','연수여고 ib':'연수여고 IB과정','박문':'박문여고','옥련':'옥련여고'};
+function lev(a,b){ var m=a.length,n=b.length,d=[],i,j; for(i=0;i<=m;i++){d[i]=[i];} for(j=1;j<=n;j++)d[0][j]=j;
+  for(i=1;i<=m;i++)for(j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)); return d[m][n]; }
+function findSchool(t){
+  var x=t.replace(/^[0-9]+\s*[.)]?\s*/,'').replace(/\s+/g,' ').trim(), k=x.toLowerCase();
+  if(!x) return {s:'',ok:true};
+  if(ALL.indexOf(x)>=0) return {s:x,ok:true};
+  if(ALIAS[k]) return {s:ALIAS[k],ok:true,from:x};
+  var hit=ALL.filter(function(s){ return s.indexOf(x)>=0||x.indexOf(s)>=0; });
+  if(hit.length===1) return {s:hit[0],ok:true,from:x};
+  var best=null,bd=9; ALL.forEach(function(s){ var dd=lev(x,s); if(dd<bd){bd=dd;best=s;} });
+  if(best&&bd<=1) return {s:best,ok:true,from:x};
+  return {s:x,ok:false};
+}
+function parseBulk(text){
+  var out=[], cur=null;
+  text.split(/\r?\n/).forEach(function(line){
+    var l=line.trim(); if(!l) return;
+    var m=l.match(/^([123])\s*(?:지망)?\s*[.)\-:]?\s*(.*)$/);
+    if(m&&cur){ cur['c'+m[1]]=findSchool(m[2]); return; }
+    cur={name:l.replace(/\s+/g,'').slice(0,20)}; out.push(cur);
+  });
+  return out.filter(function(r){ return r.c1||r.c2||r.c3; });  /* 지망 줄 없는 이름만 있는 줄은 건너뜀(기존 학생 지망이 지워지지 않게) */
+}
+var bulkRows=[];
+function cellB(c){ if(!c||!c.s) return '<span class="muted">-<\/span>'; return c.ok? esc(c.s)+(c.from&&c.from!==c.s?' <span class="muted">('+esc(c.from)+')<\/span>':'') : '<span style="color:var(--red)">'+esc(c.s)+' · 명단에 없음, 그대로 저장<\/span>'; }
+$('#b-prev').onclick=function(){
+  bulkRows=parseBulk($('#bulk').value);
+  var ex={}; mine.forEach(function(r){ ex[r.name]=r; });
+  if(!bulkRows.length){ $('#b-out').innerHTML=''; $('#b-status').textContent='읽을 기록이 없습니다.'; $('#b-save').disabled=true; return; }
+  $('#b-out').innerHTML='<div class="tw"><table><thead><tr><th>학생<\/th><th>1지망<\/th><th>2지망<\/th><th>3지망<\/th><th><\/th><\/tr><\/thead><tbody>'+bulkRows.map(function(r){
+    return '<tr><td><b>'+esc(r.name)+'<\/b><\/td><td>'+cellB(r.c1)+'<\/td><td>'+cellB(r.c2)+'<\/td><td>'+cellB(r.c3)+'<\/td><td>'+(ex[r.name]?'<span class="pill">이미 있음 · 지망 고침<\/span>':'<span class="pill ok">새로 추가<\/span>')+'<\/td><\/tr>'; }).join('')+'<\/tbody><\/table><\/div>';
+  $('#b-status').textContent=bulkRows.length+'명을 읽었습니다. 확인 후 모두 저장을 누르세요.'; $('#b-save').disabled=false;
+};
+$('#b-save').onclick=function(){
+  var btn=this; btn.disabled=true; var ex={}; mine.forEach(function(r){ ex[r.name]=r; });
+  var i=0, ok=0, fail=[];
+  function C(c){ return c&&c.s? {s:c.s, lang:''} : E(); }
+  function one(){
+    if(i>=bulkRows.length){ $('#b-status').textContent=ok+'명 저장했습니다.'+(fail.length?' 저장 못 함: '+fail.join(', '):''); if(!fail.length){ $('#bulk').value=''; $('#b-out').innerHTML=''; } refresh(); return; }
+    var r=bulkRows[i++], o=ex[r.name];
+    var rec={id:o?o.id:'', name:r.name, ms:o?o.ms:'', memo:o?o.memo:'', c1:C(r.c1), c2:C(r.c2), c3:C(r.c3), fin:o?o.fin:E()};
+    if(o){ ['c1','c2','c3'].forEach(function(k){ if(o[k]&&o[k].s===rec[k].s) rec[k].lang=o[k].lang; }); }
+    $('#b-status').textContent=i+' / '+bulkRows.length+' 저장 중…';
+    call('saveStudent',CODE,rec).then(function(d){ if(d.error) fail.push(r.name); else ok++; one(); }).catch(function(){ fail.push(r.name); one(); });
+  }
+  one();
+};
 
 /* ── 탭·로그인 ── */
 function showView(v){
