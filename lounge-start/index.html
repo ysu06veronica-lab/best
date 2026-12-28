@@ -40,7 +40,7 @@ legend{float:left;width:100%;padding:0;font-weight:700;font-size:20px;line-heigh
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding-top:14px}
 label.f{display:grid;gap:6px;font-weight:700;font-size:15.5px}
 input:not([type=checkbox]):not([type=radio]),select,textarea{font:inherit;font-size:16px;width:100%;min-height:50px;border:1px solid #b9ae9b;border-radius:9px;padding:0 13px;background:#fff;color:var(--ink)}
-a[href^=tel]{white-space:nowrap}::placeholder{font-weight:400;color:#7d7568}label.f input,label.f select{font-weight:400}
+a[href^=tel]{white-space:nowrap}::placeholder{font-weight:400;color:#7d7568}label.f input,label.f select{font-weight:400!important}
 textarea{padding:12px 13px;min-height:130px;resize:vertical;line-height:1.6}
 .opts{display:flex;flex-wrap:wrap;gap:8px;padding-top:14px}
 .chip{position:relative;display:inline-flex}.chip input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
@@ -143,8 +143,11 @@ h4{font-size:19px;margin:28px 0 0;padding-top:26px;border-top:1px solid var(--ln
 <fieldset id="s-g1" hidden><legend>방학 전 라운지 참석 (2027년 고1)</legend><p class="d">중학교 방학 전인 1월 4일(월)~9일(토)에 라운지에 올 수 있는 요일을 누르고 시간을 골라 주세요.</p>
 <div id="g1" style="margin-top:8px"></div><div class="opts"><label class="chip"><input type="checkbox" id="g1no"><span>이 기간에는 참석이 어렵습니다</span></label></div></fieldset>
 
-<fieldset id="s-lec"><legend>인강 관리가 필요한 과목</legend><p class="d">인강으로 공부하는 과목을 모두 골라 주세요. 진도와 이해 정도를 함께 살피겠습니다.</p>
-<div class="opts" id="lec"></div><label class="f" style="margin-top:16px">듣고 있거나 들을 예정인 강의 (선택)<input id="lecMemo" maxlength="150" placeholder="예: 통합사회 ○○○ 선생님 개념 강의"></label></fieldset>
+<fieldset id="s-lec"><legend>인강 관리가 필요한 과목</legend><p class="d">인강으로 공부하는 과목을 모두 골라 주세요. 선택과목은 과목 이름도 적어 주세요. 진도와 이해 정도를 함께 살피겠습니다.</p>
+<div class="opts" id="lec"></div>
+<label class="f" id="soBox" style="margin-top:16px" hidden>사회 선택과목 이름<input id="soN" maxlength="60" placeholder="예: 사회와 문화, 현대사회와 윤리"></label>
+<label class="f" id="scBox" style="margin-top:16px" hidden>과학 선택과목 이름<input id="scN" maxlength="60" placeholder="예: 물리학, 화학"></label>
+<label class="f" style="margin-top:16px">듣고 있거나 들을 예정인 강의 (안 적으셔도 됩니다)<input id="lecMemo" maxlength="150" placeholder="예: 통합사회 ○○○ 선생님 개념 강의"></label></fieldset>
 
 <fieldset><legend>특별히 살펴 주었으면 하는 점 (선택)</legend><p class="d">공부 습관, 생활, 성격, 걱정되는 점까지 편하게 적어 주세요. 멘토가 미팅 전에 읽고 준비하겠습니다.</p>
 <textarea id="care" maxlength="1000" aria-label="특별히 살펴 주었으면 하는 점" style="margin-top:14px" placeholder="예: 계획은 잘 세우는데 끝까지 지키는 것을 어려워합니다."></textarea></fieldset>
@@ -164,7 +167,7 @@ const picked=n=>[...document.querySelectorAll(`input[name=${n}]:checked`)].map(i
 const times=(sel,a,b,val)=>{for(let m=a*60;m<=b*60;m+=30){const t=String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');sel.add(new Option(t,t))}sel.value=val};
 ['이미 제출했습니다','지금 제출하겠습니다','다니는 학원이 없습니다'].forEach(v=>$('schedOpt').append(chip('radio','sched',v)));
 [...'월화수목금토일'].forEach(v=>$('aD').append(chip('checkbox','ad',v)));
-['국어','영어','수학','통합사회','통합과학','한국사','사회탐구','과학탐구','기타'].forEach(v=>$('lec').append(chip('checkbox','lec',v)));$('lec').append(chip('checkbox','lecno','필요한 과목이 없습니다'));
+['통합사회','통합과학','사회 선택과목','과학 선택과목'].forEach(v=>$('lec').append(chip('checkbox','lec',v)));$('lec').append(chip('checkbox','lecno','필요한 과목이 없습니다'));
 times($('aS'),8,23,'17:00');times($('aE'),8,23.5,'20:00');
 $('schedOpt').addEventListener('change',()=>{$('schedBox').hidden=picked('sched')[0]!=='지금 제출하겠습니다'});
 // 학원 시간표
@@ -187,7 +190,8 @@ DAYS.forEach(d=>{const r=document.createElement('div');r.className='day';const c
 const g1rows=()=>[...$('g1').children].filter(r=>r.querySelector('input').checked).map(r=>{const[s,e]=r.querySelectorAll('select');return{t:`${r.querySelector('input').value} ${s.value}~${e.value}`,ok:e.value>s.value}});
 $('g1no').onchange=e=>{if(e.target.checked)$('g1').querySelectorAll('input').forEach(i=>{i.checked=false;i.onchange({target:i})})};
 $('gr').onchange=()=>{$('s-g1').hidden=$('gr').value!=='고1'};
-$('lec').addEventListener('change',e=>{if(!e.target.checked)return;document.querySelectorAll(e.target.name==='lecno'?'input[name=lec]':'input[name=lecno]').forEach(i=>i.checked=false)});
+const SEL={'사회 선택과목':'so','과학 선택과목':'sc'};
+$('lec').addEventListener('change',e=>{if(e.target.checked)document.querySelectorAll(e.target.name==='lecno'?'input[name=lec]':'input[name=lecno]').forEach(i=>i.checked=false);const l=picked('lec');Object.entries(SEL).forEach(([k,i])=>{$(i+'Box').hidden=!l.includes(k)})});
 $('f').addEventListener('submit',async ev=>{ev.preventDefault();$('err').textContent='';
  const v=i=>$(i).value.trim(),sch=picked('sched')[0],m=meet(),rg=reg(),g=g1rows(),isG1=v('gr')==='고1',bad=(t,i)=>{$('err').textContent=t;const el=$(i);el.scrollIntoView({block:'center'});if(el.matches('input,select'))el.focus({preventScroll:true});$('err').scrollIntoView&&el.closest('fieldset').append($('err'))};
  if(!v('nm'))return bad('학생 이름을 적어 주세요.','nm');if(!v('sc'))return bad('학교를 적어 주세요.','sc');if(!v('gr'))return bad('2027년 학년을 골라 주세요.','gr');
@@ -198,8 +202,9 @@ $('f').addEventListener('submit',async ev=>{ev.preventDefault();$('err').textCon
  if(!rg.length&&!v('rtMemo'))return bad('정기 멘토링이 가능한 시간을 모두 골라 주세요. 어려우시면 덧붙일 말씀에 적어 주세요.','s-reg');
  if(isG1&&!g.length&&!$('g1no').checked)return bad('방학 전에 올 수 있는 요일을 골라 주세요.','s-g1');if(isG1&&g.some(x=>!x.ok))return bad('끝나는 시간이 시작 시간보다 늦어야 합니다.','s-g1');
  const lec=picked('lec'),no=picked('lecno').length;if(!lec.length&&!no)return bad('인강 관리가 필요한 과목을 골라 주세요.','s-lec');
+ for(const k of lec)if(SEL[k]&&!v(SEL[k]+'N'))return bad(k+' 이름을 적어 주세요.',SEL[k]+'N');
  if(!$('pv').checked)return bad('개인정보 수집·이용에 동의해 주세요.','pv');
- const data={'학생 이름':v('nm'),'학교':v('sc'),'2027년 학년':v('gr'),'학부모 연락처':v('ph'),'학원 시간표':sch.startsWith('지금')?AC.join('\n'):sch,'첫 주 1:1 가능 시간':m.join('\n'),'첫 주 메모':v('mtMemo'),'정기 멘토링 가능 시간':rg.join('\n'),'정기 멘토링 메모':v('rtMemo'),'방학 전 참석 (고1)':!isG1?'':$('g1no').checked?'참석 어려움':g.map(x=>x.t).join('\n'),'인강 관리 과목':no?'필요 없음':lec.join(', '),'인강 메모':v('lecMemo'),'케어 요청':v('care'),'개인정보 동의':'동의'};
+ const data={'학생 이름':v('nm'),'학교':v('sc'),'2027년 학년':v('gr'),'학부모 연락처':v('ph'),'학원 시간표':sch.startsWith('지금')?AC.join('\n'):sch,'첫 주 1:1 가능 시간':m.join('\n'),'첫 주 메모':v('mtMemo'),'정기 멘토링 가능 시간':rg.join('\n'),'정기 멘토링 메모':v('rtMemo'),'방학 전 참석 (고1)':!isG1?'':$('g1no').checked?'참석 어려움':g.map(x=>x.t).join('\n'),'인강 관리 과목':no?'필요 없음':lec.map(k=>SEL[k]?`${k}(${v(SEL[k]+'N')})`:k).join(', '),'인강 메모':v('lecMemo'),'케어 요청':v('care'),'개인정보 동의':'동의'};
  const fail=t=>{$('f').append($('err'),$('go'));$('err').textContent=t;$('go').disabled=false;$('go').textContent='설문 보내기'};
  if(!ENDPOINT)return fail('설문 접수를 준비하고 있습니다. 032-833-2343으로 문의해 주세요.');
  $('go').disabled=true;$('go').textContent='보내는 중입니다';
